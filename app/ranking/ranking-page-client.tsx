@@ -100,7 +100,10 @@ const LeadBlocks = ({
           className={
             variant === "lead"
               ? "jp-heading text-[17px] md:text-lg font-bold text-foreground mb-2 leading-snug"
-              : "jp-heading text-xl md:text-2xl font-bold text-primary leading-snug"
+              : // 【mb-3】以前は下余白が無く、見出しのすぐ下に本文が貼り付いていた。
+                // 同じ解説エリアの小見出し（「同じ大卒でも、企業規模で…」など）は
+                // space-y-3 で見出しと本文の間を12px空けているので、それに揃える。
+                "jp-heading text-xl md:text-2xl font-bold text-primary leading-snug mb-3"
           }
         >
           {highlightNumbers(block.heading)}
