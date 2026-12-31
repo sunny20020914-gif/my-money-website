@@ -1,0 +1,1 @@
+module.exports={usePathname:()=>process.env.PV_PATH||"/ranking",useRouter:()=>({push(){},replace(){},prefetch(){}}),useSearchParams:()=>new URLSearchParams(),notFound(){throw new Error("notFound")},redirect(){},permanentRedirect(){}};

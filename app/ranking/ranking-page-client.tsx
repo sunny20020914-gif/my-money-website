@@ -214,6 +214,25 @@ const CompanyCard = ({
   // salaryUrl がある企業では「中身が空のリンク」になっていた。
   const isSalaryBlank = isBlankValue(salaryValue);
 
+  /**
+   * 【もう一方の金額も添える】初任給ランキングでは想定年収を、想定年収ランキングでは初任給を
+   * 小さく並べる。月額だけ・年額だけでは賞与の差が見えず、2つのランキングを行き来しないと
+   * 比べられなかったため。主役（並べ替えの基準）は従来どおり大きな青い数字のまま。
+   */
+  const mainLabel = rankingTypes.find((r) => r.id === selectedRanking)?.label
+  const otherLabel = selectedRanking === "annual" ? "初任給" : "想定年収"
+  const otherUnit = selectedRanking === "annual" ? "月" : "年"
+  const otherValue =
+    selectedRanking === "annual"
+      ? company.baseMonthly ?? company.monthlySalary ?? company.baseSalary
+      : company.annualSalary
+  const otherIsNumber = typeof otherValue === "number" && Number.isFinite(otherValue) && otherValue > 0
+  const otherDisplay = otherIsNumber
+    ? `¥${(otherValue as number).toLocaleString()}`
+    : isBlankValue(otherValue)
+      ? NO_DATA
+      : String(otherValue)
+
   const SalaryDisplay = ({ isMobile = false }: { isMobile?: boolean }) => {
     // データ無しは "-" を控えめな色で置く。単位（/月・/年）も呼び出し側で抑止する。
     if (isSalaryBlank) {
@@ -302,11 +321,23 @@ const CompanyCard = ({
             </div>
             {/* 右側: 給与・従業員数・ボタン */}
             <div className="flex-shrink-0 flex flex-wrap justify-start md:justify-end items-center gap-x-1 gap-y-4">
-              <div className="text-left md:text-right w-48">
-                <p className="text-xs text-muted-foreground">{rankingTypes.find((r) => r.id === selectedRanking)?.label}</p>
-                <div className="flex items-baseline justify-start md:justify-end">
-                  <SalaryDisplay />
-                  {isNumberValue && <span className="ml-0 text-xs font-normal text-muted-foreground">/{unit}</span>}
+              {/*【PC：2つの金額を横に並べる】主役の金額の左に、もう一方を一回り小さく置く。
+                  カードの高さは変えない。 */}
+              {/* 2つを隙間なく続けて置き、まとまりごと右寄せにする（主役の金額の右端は全カードでそろう） */}
+              <div className="flex items-end justify-end gap-5 w-[20rem]">
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">{otherLabel}</p>
+                  <p className="text-[15px] font-semibold text-foreground tabular leading-tight whitespace-nowrap">
+                    {otherDisplay}
+                    {otherIsNumber && <span className="text-xs font-normal text-muted-foreground">/{otherUnit}</span>}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">{mainLabel}</p>
+                  <div className="flex items-baseline justify-start md:justify-end">
+                    <SalaryDisplay />
+                    {isNumberValue && <span className="ml-0 text-xs font-normal text-muted-foreground">/{unit}</span>}
+                  </div>
                 </div>
               </div>
               {/* 従業員数・設立。ボタン列との間に余白を作るため pr-4 を入れる
@@ -343,10 +374,10 @@ const CompanyCard = ({
               指標は内容ぴったりの幅（w-fit）にし、余った幅を説明文に渡す。
               pl-[58px] は「順位バッジ(w-11=44px) + gap-3.5(14px)」でロゴ左端と揃う位置。 */}
           {(financials.length > 0 || company.description) && (
-            /* pr-[136px] は上段のボタン列の幅（w-32=128px）+ 余白8px。
-               これにより説明文の右端が「詳しく見る／保存」ボタンの左端で揃い、
-               ボタンの下に文字が潜り込んだような見え方にならない。 */
-            <div className="mt-2.5 pt-2.5 border-t pl-[58px] pr-[136px] flex items-center justify-between gap-8">
+            /* pr-[148px] で、説明文の右端を上段の「従業員数・設立」の文字の右端にそろえる。
+               内訳：ボタン列 w-32(128px) ＋ 列の間 gap-x-1(4px) ＋ 従業員数欄の pr-4(16px) ＝ 148px。
+               ボタン・従業員数欄の幅や間隔を変えたときは、この値も直すこと。 */
+            <div className="mt-2.5 pt-2.5 border-t pl-[58px] pr-[148px] flex items-center justify-between gap-8">
               {/* 左: 業績データ。折り返さず自然幅に収める */}
               {financials.length > 0 && (
                 <div className="flex items-start gap-x-7 shrink-0">
@@ -390,7 +421,8 @@ const CompanyCard = ({
           カード内側の余白で作る。下がわずかに広いほうが
           1枚のまとまりとして見え、次のカードとの境目もはっきりする。 */}
       {/* 上下13px。詰めすぎると行どうしが窮屈に見えるため、10pxから少し戻した */}
-      <div className="relative px-3 py-[13px] md:px-6 md:py-4 lg:hidden">
+      {/* 金額が2つになって行が詰まるため、上下を13px→15pxに広げた */}
+      <div className="relative px-3 py-[15px] md:px-6 md:py-4 lg:hidden">
         {/* 透明なリンク面。見た目は持たず、タップ領域と読み上げのためだけに置く。
             aria-label が無いと中身が空のリンクとして読み上げられてしまう。 */}
         {company.id && (
@@ -418,16 +450,20 @@ const CompanyCard = ({
           />
           <div className="min-w-0 flex-1 text-left">
             <h3 className="text-[15px] font-bold text-foreground leading-snug text-balance">{company.company}</h3>
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="flex flex-wrap items-baseline gap-x-2 min-w-0">
-                <span className="text-[12px] text-muted-foreground shrink-0">
-                  {rankingTypes.find((r) => r.id === selectedRanking)?.label}
-                </span>
+            {/*【スマホ：2つを続けて左揃え】主役の金額のすぐ右に、もう一方を続けて置く（PCと同じ並び）。
+                ラベルは数字の上。矢印だけ右端に寄せる。 */}
+            <div className="mt-0.5 flex items-end gap-4">
+              <div className="min-w-0">
+                <div className="text-[11px] leading-tight text-muted-foreground">{mainLabel}</div>
                 <SalaryDisplay isMobile />
+              </div>
+              <div>
+                <div className="text-[11px] leading-tight text-muted-foreground">{otherLabel}</div>
+                <div className="text-[14px] font-semibold text-foreground tabular whitespace-nowrap">{otherDisplay}</div>
               </div>
               {/* 行全体が押せることを示す目印（リンクは上の透明な面が担う） */}
               {company.id && (
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+                <ChevronRight className="ml-auto h-4 w-4 mb-0.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
               )}
             </div>
           </div>
@@ -435,8 +471,9 @@ const CompanyCard = ({
 
         {/*【説明文】H列に文章があるときだけ。2行で打ち切り、行の高さを揃える。
             左端は社名の列（順位30px＋間隔10px＋ロゴ34px＋間隔10px＝84px）に揃える。 */}
+        {/* text-xs はスマホで13pxに底上げされるため、1段下げるには実寸で12pxを指定する */}
         {company.description && (
-          <p className="mt-1 pl-[84px] text-xs leading-relaxed text-muted-foreground line-clamp-2">
+          <p className="mt-1 pl-[84px] text-[12px] leading-relaxed text-muted-foreground line-clamp-2">
             {company.description}
           </p>
         )}
@@ -773,14 +810,14 @@ export function RankingPageClient({
                 <div className="grid grid-cols-3 gap-1.5 md:gap-2.5 mb-1.5 md:mb-2.5">
                   <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                     <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">平均初任給</div>
-                    <div className="text-lg md:text-2xl font-bold text-primary leading-tight">
+                    <div className="text-[15px] min-[400px]:text-base md:text-2xl font-bold text-primary leading-tight">
                       ¥{summary.avgMonthly.toLocaleString()}
                     </div>
                   </div>
                   {summary.medianMonthly !== null && (
                     <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                       <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">中央値</div>
-                      <div className="text-lg md:text-2xl font-bold text-foreground leading-tight">
+                      <div className="text-[15px] min-[400px]:text-base md:text-2xl font-bold text-foreground leading-tight">
                         ¥{summary.medianMonthly.toLocaleString()}
                       </div>
                     </div>
@@ -789,9 +826,9 @@ export function RankingPageClient({
                       「厳選企業」という見出しの性格とも合わないため載せない。 */}
                   <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                     <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">40万円以上</div>
-                    <div className="text-lg md:text-2xl font-bold text-foreground leading-tight">
+                    <div className="text-[15px] min-[400px]:text-base md:text-2xl font-bold text-foreground leading-tight">
                       {summary.over40}
-                      <span className="text-[13px] md:text-sm font-normal text-muted-foreground">社</span>
+                      <span className="text-[11px] md:text-sm font-normal text-muted-foreground">社</span>
                     </div>
                   </div>
                 </div>
