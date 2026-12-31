@@ -24,11 +24,12 @@ export function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center">
-            <Link href="/" className="flex items-center space-x-2 font-['Zen_Kaku_Gothic_New']">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="relative -top-px text-primary-foreground font-bold text-xl leading-none">￥</span>
-              </div>
-              <span className="font-bold text-xl text-foreground tracking-normal">My Money Web</span>
+            {/* 【￥アイコンを外した】文字だけにし、「Money」をサイトの青にしてロゴらしさを残す。
+                ブラウザのタブに出るファビコン（￥）はそのまま残している。 */}
+            <Link href="/" className="flex items-center">
+              <span className="font-bold text-xl text-foreground tracking-normal">
+                My <span className="text-primary">Money</span> Web
+              </span>
             </Link>
           </div>
 
