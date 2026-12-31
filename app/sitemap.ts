@@ -5,7 +5,7 @@ import { availableMetricRankingPaths } from './ranking/render-metric-ranking'
 import { TAKE_HOME_AMOUNTS } from '@/lib/take-home'
 import { ANNUAL_AMOUNTS } from '@/lib/annual-take-home'
 import { SAVINGS_AMOUNTS } from '@/lib/savings-page'
-import { SITE_URL, TARGET_GRADS } from '@/lib/config'
+import { SITE_URL, GRAD_PAGE_GRADS } from '@/lib/config'
 
 /**
  * 【sitemapの分割】
@@ -66,7 +66,7 @@ export default async function sitemap({
     }))
 
     // 卒年別まとめページ（/grad/27 等）。「27卒 初任給」系クエリの受け皿。
-    const gradRoutes: MetadataRoute.Sitemap = TARGET_GRADS.map((g) => ({
+    const gradRoutes: MetadataRoute.Sitemap = GRAD_PAGE_GRADS.map((g) => ({
       url: `${baseUrl}/grad/${g}`,
       changeFrequency: 'weekly' as const,
       priority: 0.9,

@@ -105,7 +105,7 @@ export default async function IndustriesPage() {
             </nav>
 
             {/* ヘッダー */}
-            <div className="mb-8 text-center">
+            <div className="mb-5 text-center">
               {/*【Safariでの折り返し対策】
                   以前は見出し全体を1つのテキストにしていたため、Safariでは
                   「業界別 初任給ラン／キング・分析 2026」のように
@@ -117,11 +117,12 @@ export default async function IndustriesPage() {
                   意味のまとまりを .jp-nobreak で囲み、その中では改行させない。
                   極端に幅が狭いときだけ overflow-wrap: anywhere で折り返す
                   （.jp-nobreak の定義は app/globals.css）。 */}
-              <h1 className="text-2xl md:text-4xl font-bold text-primary mb-3">
-                <span className="jp-nobreak">業界別</span>{" "}
-                <span className="jp-nobreak">初任給ランキング</span>
-                <wbr />
-                <span className="jp-nobreak">・分析 {FISCAL_YEAR}</span>
+              {/*【改行位置を固定】「業界別」で改行し、2行目を「初任給ランキング分析 2027」にする。
+                  2行目は .jp-nobreak で囲み、途中で割らせない（375px幅で約295px＝1行に収まる）。 */}
+              <h1 className="text-2xl md:text-4xl font-bold text-primary mb-2 leading-snug">
+                <span className="jp-nobreak">業界別</span>
+                <br />
+                <span className="jp-nobreak">初任給ランキング分析 {FISCAL_YEAR}</span>
               </h1>
               {/*【冒頭は1行だけ】以前はここに長い要約文を置いていたが、
                   表を見る前に文章を読ませる形になっていた。要約文は消さずに下の横棒の後ろへ移した。 */}
@@ -131,25 +132,26 @@ export default async function IndustriesPage() {
             </div>
 
             {/* 全体サマリー指標 */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-              <div className="rounded-xl border bg-card p-4 text-center">
-                <div className="text-xs text-muted-foreground mb-1">掲載業界数</div>
-                <div className="text-xl md:text-2xl font-bold text-foreground">{overall.industryCount}<span className="text-sm font-normal text-muted-foreground">業界</span></div>
+            {/*【小さく・低く】下の横棒を早く見せるため、文字と余白を詰めた（1枚あたり約110px→約55px） */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
+              <div className="rounded-xl border bg-card px-2 py-2 text-center">
+                <div className="text-[11px] md:text-xs text-muted-foreground">掲載業界数</div>
+                <div className="text-lg md:text-xl font-bold leading-tight text-foreground">{overall.industryCount}<span className="text-xs font-normal text-muted-foreground">業界</span></div>
               </div>
-              <div className="rounded-xl border bg-card p-4 text-center">
-                <div className="text-xs text-muted-foreground mb-1">掲載企業数</div>
-                <div className="text-xl md:text-2xl font-bold text-foreground">{overall.withMonthly}<span className="text-sm font-normal text-muted-foreground">社</span></div>
+              <div className="rounded-xl border bg-card px-2 py-2 text-center">
+                <div className="text-[11px] md:text-xs text-muted-foreground">掲載企業数</div>
+                <div className="text-lg md:text-xl font-bold leading-tight text-foreground">{overall.withMonthly}<span className="text-xs font-normal text-muted-foreground">社</span></div>
               </div>
               {overall.avgMonthly !== null && (
-                <div className="rounded-xl border bg-card p-4 text-center">
-                  <div className="text-xs text-muted-foreground mb-1">全体平均初任給</div>
-                  <div className="text-xl md:text-2xl font-bold text-primary">¥{overall.avgMonthly.toLocaleString()}</div>
+                <div className="rounded-xl border bg-card px-2 py-2 text-center">
+                  <div className="text-[11px] md:text-xs text-muted-foreground">全体平均初任給</div>
+                  <div className="text-lg md:text-xl font-bold leading-tight text-primary">¥{overall.avgMonthly.toLocaleString()}</div>
                 </div>
               )}
               {overall.medianMonthly !== null && (
-                <div className="rounded-xl border bg-card p-4 text-center">
-                  <div className="text-xs text-muted-foreground mb-1">全体中央値</div>
-                  <div className="text-xl md:text-2xl font-bold text-foreground">¥{overall.medianMonthly.toLocaleString()}</div>
+                <div className="rounded-xl border bg-card px-2 py-2 text-center">
+                  <div className="text-[11px] md:text-xs text-muted-foreground">全体中央値</div>
+                  <div className="text-lg md:text-xl font-bold leading-tight text-foreground">¥{overall.medianMonthly.toLocaleString()}</div>
                 </div>
               )}
             </div>

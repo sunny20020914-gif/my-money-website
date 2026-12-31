@@ -56,7 +56,7 @@ export function ComparisonBars({
           >
             {/* スマホは名前を棒の上の行に出す。横に並べると名前の欄が狭く、
                 「不動産・デベロッパー業界の…」のように肝心の部分が切れていた */}
-            <span className={`col-span-2 md:col-span-1 truncate text-xs md:text-sm ${r.highlight ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+            <span className={`col-span-2 md:col-span-1 truncate text-xs md:text-sm ${r.highlight ? "font-bold text-foreground" : "text-foreground"}`}>
               {r.href ? (
                 <Link href={r.href} className="hover:underline">
                   {labelInner}
@@ -73,7 +73,7 @@ export function ComparisonBars({
                 className="block h-full rounded-sm"
                 style={{
                   width: `${width}%`,
-                  backgroundColor: r.highlight ? "oklch(var(--primary))" : "oklch(var(--muted-foreground) / 0.35)",
+                  backgroundColor: r.highlight ? "oklch(var(--primary))" : "oklch(var(--muted-foreground) / 0.6)",
                 }}
               />
             </span>

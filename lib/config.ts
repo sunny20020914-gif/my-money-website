@@ -13,7 +13,7 @@ export const SITE_NAME = "My Money Web"
  * 年度を更新するときは、この1行だけを変更すれば
  * タイトル・見出し・卒業年度の表記まで全て追従する。
  */
-export const FISCAL_YEAR = 2026
+export const FISCAL_YEAR = 2027
 
 /**
  * 主な想定読者の卒業年度（西暦下2桁の数値）。例: [27, 28]
@@ -25,8 +25,28 @@ export const FISCAL_YEAR = 2026
  * 対象学年を増やしたい場合は offsets に 3 を足すだけでページが増える。
  */
 const GRAD_OFFSETS = [1, 2] as const
+/**
+ * 対象の卒業年度を決める基準年。2027年は 28卒・29卒 を対象にする。
+ * 年度の表記（FISCAL_YEAR）と同じ値にしておけば、毎年1か所変えるだけで両方繰り上がる。
+ */
+const GRAD_BASE_YEAR = FISCAL_YEAR
 export const TARGET_GRADS: readonly number[] = GRAD_OFFSETS.map(
-  (offset) => (FISCAL_YEAR + offset) % 100,
+  (offset) => (GRAD_BASE_YEAR + offset) % 100,
+)
+
+/**
+ * 卒年別ページ（/grad/[grad]）を作る学年。表記上の対象（TARGET_GRADS）より1学年広い。
+ *
+ * 【なぜ27卒のページを残すか】27卒は2027年4月に入社する学年で、
+ * 「27卒 初任給」などの検索は入社前後までしばらく続く（実測で /grad/27 は平均8位台）。
+ * サイト全体の表記は28卒・29卒に繰り上げつつ、受け皿のページは残す。
+ *
+ * 【内容が被らないように】3ページとも同じデータを使うため、学年ごとに
+ * 「いま何を確認すべきか」（入社直前・本選考・インターン期）の文章と質問を変えている
+ * （app/grad/[grad]/page.tsx の GRAD_STAGES）。
+ */
+export const GRAD_PAGE_GRADS: readonly number[] = [0, ...GRAD_OFFSETS].map(
+  (offset) => (GRAD_BASE_YEAR + offset) % 100,
 )
 
 /**

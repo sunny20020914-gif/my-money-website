@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FISCAL_YEAR, TARGET_GRADS } from "@/lib/config"
+import { FISCAL_YEAR, GRAD_PAGE_GRADS } from "@/lib/config"
 import { MARKET_BENCHMARK } from "@/lib/market-benchmark"
 import { LISTED_COMPANY_NOTE } from "@/lib/financials"
 
@@ -53,7 +53,7 @@ const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/companies", label: "企業一覧" },
       { href: "/industries", label: "業界別" },
       { href: "/lists", label: "条件別" },
-      ...TARGET_GRADS.map((g) => ({ href: `/grad/${g}`, label: `${String(g).padStart(2, "0")}卒向けまとめ` })),
+      ...GRAD_PAGE_GRADS.map((g) => ({ href: `/grad/${g}`, label: `${String(g).padStart(2, "0")}卒向けまとめ` })),
     ],
   },
 ]

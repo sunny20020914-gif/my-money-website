@@ -125,13 +125,13 @@ export default async function TakeHomePage({ params }: Props) {
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">2年目以降（住民税あり）</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">
+                  <dd className="text-lg font-bold text-foreground">
                     約{data.netSecondYear.toLocaleString()}円
                   </dd>
                 </div>
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">額面に対する割合</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">約{data.ratio}%</dd>
+                  <dd className="text-lg font-bold text-foreground">約{data.ratio}%</dd>
                 </div>
               </dl>
             </section>

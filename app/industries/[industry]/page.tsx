@@ -341,7 +341,7 @@ export default async function IndustryPage({ params }: Props) {
                       }`}
                     >
                       <p className="text-xs text-muted-foreground mb-1">{m.label}</p>
-                      <p className="text-xl md:text-2xl font-bold text-primary tabular mb-1">
+                      <p className="text-xl md:text-2xl font-bold text-primary mb-1">
                         {m.display}
                       </p>
                       <p

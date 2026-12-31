@@ -771,25 +771,25 @@ export function RankingPageClient({
                     22pxまで上げ、ラベルとの間隔を詰めて数字を主役にする。
                     ¥368,230 のような8文字でも2列グリッドに収まる大きさ。 */}
                 <div className="grid grid-cols-3 gap-1.5 md:gap-2.5 mb-1.5 md:mb-2.5">
-                  <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-2 text-center">
+                  <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                     <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">平均初任給</div>
-                    <div className="text-lg md:text-2xl font-bold text-primary tabular leading-tight">
+                    <div className="text-lg md:text-2xl font-bold text-primary leading-tight">
                       ¥{summary.avgMonthly.toLocaleString()}
                     </div>
                   </div>
                   {summary.medianMonthly !== null && (
-                    <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-2 text-center">
+                    <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                       <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">中央値</div>
-                      <div className="text-lg md:text-2xl font-bold text-foreground tabular leading-tight">
+                      <div className="text-lg md:text-2xl font-bold text-foreground leading-tight">
                         ¥{summary.medianMonthly.toLocaleString()}
                       </div>
                     </div>
                   )}
                   {/*【掲載企業数の欄を外した】社数は企業を足すたびに変わり、
                       「厳選企業」という見出しの性格とも合わないため載せない。 */}
-                  <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-2 text-center">
+                  <div className="rounded-lg bg-muted px-2 py-1.5 md:py-2 text-center">
                     <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">40万円以上</div>
-                    <div className="text-lg md:text-2xl font-bold text-foreground tabular leading-tight">
+                    <div className="text-lg md:text-2xl font-bold text-foreground leading-tight">
                       {summary.over40}
                       <span className="text-[13px] md:text-sm font-normal text-muted-foreground">社</span>
                     </div>

@@ -137,13 +137,13 @@ export default async function SavingsPage({ params }: Props) {
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">年間では</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">
+                  <dd className="text-lg font-bold text-foreground">
                     {Math.round(d.paces[0].annual / 10_000)}〜{Math.round(d.paces[1].annual / 10_000)}万円
                   </dd>
                 </div>
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">100万円貯まるまで</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">
+                  <dd className="text-lg font-bold text-foreground">
                     {periodLabel(d.paces[1].monthsToMillion)}
                   </dd>
                 </div>
@@ -223,7 +223,7 @@ export default async function SavingsPage({ params }: Props) {
                   >
                     <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
                     <p
-                      className={`text-2xl md:text-3xl font-bold tabular mb-1 ${
+                      className={`text-2xl md:text-3xl font-bold mb-1 ${
                         s.annualSurplus > 0 ? "text-primary" : "text-muted-foreground"
                       }`}
                     >
@@ -263,7 +263,7 @@ export default async function SavingsPage({ params }: Props) {
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="rounded-2xl border bg-card p-4">
                   <p className="text-xs text-muted-foreground mb-1">必要なペース</p>
-                  <p className="text-xl md:text-2xl font-bold text-foreground tabular">
+                  <p className="text-xl md:text-2xl font-bold text-foreground">
                     年{Math.round(d.goalAt30.requiredAnnual / 10_000).toLocaleString()}万円
                   </p>
                 </div>
@@ -276,7 +276,7 @@ export default async function SavingsPage({ params }: Props) {
                     手取りの{SAVINGS_BENCHMARK.ruleOfThumbMax}%なら
                   </p>
                   <p
-                    className={`text-xl md:text-2xl font-bold tabular ${
+                    className={`text-xl md:text-2xl font-bold ${
                       d.goalAt30.achievable ? "text-primary" : "text-muted-foreground"
                     }`}
                   >

@@ -843,14 +843,14 @@ export default async function CompanyPage({ params }: Props) {
                   <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 pb-3 border-b">
                     <div>
                       <p className="text-xs text-muted-foreground">手取り（1年目）</p>
-                      <p className="text-2xl font-bold text-primary tabular whitespace-nowrap">
+                      <p className="text-2xl font-bold text-primary whitespace-nowrap">
                         約¥{roundNet(netSalary.netMonthlyFirstYear).toLocaleString()}
                         <span className="ml-1 text-sm font-normal text-muted-foreground">/月</span>
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">手取り（2年目〜）</p>
-                      <p className="text-lg font-bold text-foreground tabular whitespace-nowrap">
+                      <p className="text-lg font-bold text-foreground whitespace-nowrap">
                         約¥{roundNet(netSalary.netMonthlySecondYear).toLocaleString()}
                         <span className="ml-1 text-sm font-normal text-muted-foreground">/月</span>
                       </p>
@@ -862,7 +862,7 @@ export default async function CompanyPage({ params }: Props) {
                     <span className="text-sm text-muted-foreground">
                       額面から差し引かれる合計
                     </span>
-                    <span className="text-base font-semibold text-foreground tabular whitespace-nowrap">
+                    <span className="text-base font-semibold text-foreground whitespace-nowrap">
                       −¥{(netSalary.grossMonthly - roundNet(netSalary.netMonthlyFirstYear)).toLocaleString()}
                     </span>
                   </div>
@@ -985,7 +985,7 @@ export default async function CompanyPage({ params }: Props) {
                   <div className="grid grid-cols-3 gap-2 md:gap-3">
                     <div className="rounded-xl border bg-card p-3 md:p-4 text-center">
                       <p className="text-xs text-muted-foreground mb-1">初任給ベース年収</p>
-                      <p className="text-base md:text-xl font-bold text-foreground tabular">
+                      <p className="text-base md:text-xl font-bold text-foreground">
                         {Math.round(salaryGrowth.starterAnnual / 10000).toLocaleString()}
                         <span className="text-xs font-normal text-muted-foreground">万円</span>
                       </p>
@@ -1003,7 +1003,7 @@ export default async function CompanyPage({ params }: Props) {
                     >
                       <p className="text-xs text-muted-foreground mb-1">平均年収</p>
                       <p
-                        className={`text-base md:text-xl font-bold tabular ${
+                        className={`text-base md:text-xl font-bold ${
                           salaryGrowth.isAverageTop
                             ? "text-red-600 dark:text-red-500"
                             : "text-foreground"
@@ -1033,7 +1033,7 @@ export default async function CompanyPage({ params }: Props) {
                     >
                       <p className="text-xs text-muted-foreground mb-1">伸び倍率</p>
                       <p
-                        className={`text-base md:text-xl font-bold tabular ${
+                        className={`text-base md:text-xl font-bold ${
                           salaryGrowth.isRatioTop ? "text-red-600 dark:text-red-500" : "text-primary"
                         }`}
                       >
@@ -1459,7 +1459,7 @@ export default async function CompanyPage({ params }: Props) {
                       </p>
                       {/* 見出しに「年間いくら貯められる？」とあるので
                           数字の頭に「年」を付けると重複して読みにくい */}
-                      <p className="text-xl md:text-2xl font-bold text-primary tabular">
+                      <p className="text-xl md:text-2xl font-bold text-primary">
                         {Math.round(savings.conservativeAnnual / 10_000).toLocaleString()}
                         <span className="text-sm font-normal text-muted-foreground">万円</span>
                       </p>
@@ -1475,7 +1475,7 @@ export default async function CompanyPage({ params }: Props) {
                       <p className="text-xs text-muted-foreground mb-1">
                         平均的な支出だと実際に残るのは
                       </p>
-                      <p className="text-xl md:text-2xl font-bold text-foreground tabular">
+                      <p className="text-xl md:text-2xl font-bold text-foreground">
                         {savings.realisticMonthly > 0
                           ? Math.round(savings.realisticAnnual / 10_000).toLocaleString()
                           : "0"}
@@ -1554,7 +1554,7 @@ export default async function CompanyPage({ params }: Props) {
                               >
                                 <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
                                 <p
-                                  className={`text-xl md:text-2xl font-bold tabular ${
+                                  className={`text-xl md:text-2xl font-bold ${
                                     s.annualSurplus > 0 ? "text-primary" : "text-muted-foreground"
                                   }`}
                                 >

@@ -18,3 +18,8 @@
 components/article-preview.tsx・industry-overview.tsx・ranking-stats.tsx は、
 文字色 text-accent を text-primary に置き換えただけ（accent を薄い灰色にしたため）。
 戻さなくても表示は崩れない。
+
+■ 追加でバックアップしたファイル（iPhone向けの数字の調整）
+app/industries/[industry]/page.tsx / app/savings/[amount]/page.tsx /
+app/take-home/[amount]/page.tsx / app/take-home/annual/[amount]/page.tsx
+■ config.ts をバックアップ済み

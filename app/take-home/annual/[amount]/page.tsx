@@ -123,13 +123,13 @@ export default async function AnnualTakeHomePage({ params }: Props) {
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">月あたりの目安</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">
+                  <dd className="text-lg font-bold text-foreground">
                     約{d.netMonthly.toLocaleString()}円
                   </dd>
                 </div>
                 <div className="rounded-xl bg-card p-3">
                   <dt className="text-xs text-muted-foreground mb-0.5">手取り率</dt>
-                  <dd className="text-lg font-bold text-foreground tabular">約{d.ratio}%</dd>
+                  <dd className="text-lg font-bold text-foreground">約{d.ratio}%</dd>
                 </div>
               </dl>
             </section>

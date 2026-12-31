@@ -163,7 +163,8 @@ export async function RankingPreview() {
                         </div>
                         {/* 下段：詳細情報 */}
                         <div className="flex-1">
-                          <div className="grid grid-cols-2 gap-x-12 gap-y-3 items-start pl-[52px]">
+                          {/* 列の間は gap-x-6。gap-x-12 だとiPhoneのヒラギノで「¥1,000,000」が列幅ぎりぎりになる */}
+                          <div className="grid grid-cols-2 gap-x-6 gap-y-3 items-start pl-[52px]">
                             <div>
                               <div className="text-sm text-muted-foreground">初任給（月額）</div>
                               <div className="text-xl font-bold text-primary">
