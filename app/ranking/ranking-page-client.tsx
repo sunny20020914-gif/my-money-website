@@ -448,7 +448,8 @@ const CompanyCard = ({
             size={34}
             className="w-[34px] h-[34px] rounded-lg object-contain flex-shrink-0"
           />
-          <div className="min-w-0 flex-1 text-left">
+          {/* ml-1：ロゴと社名の間を10px→14pxに広げる */}
+          <div className="min-w-0 flex-1 text-left ml-1">
             <h3 className="text-[15px] font-bold text-foreground leading-snug text-balance">{company.company}</h3>
             {/*【スマホ：2つを続けて左揃え】主役の金額のすぐ右に、もう一方を続けて置く（PCと同じ並び）。
                 ラベルは数字の上。矢印だけ右端に寄せる。 */}
@@ -470,10 +471,10 @@ const CompanyCard = ({
         </div>
 
         {/*【説明文】H列に文章があるときだけ。2行で打ち切り、行の高さを揃える。
-            左端は社名の列（順位30px＋間隔10px＋ロゴ34px＋間隔10px＝84px）に揃える。 */}
-        {/* text-xs はスマホで13pxに底上げされるため、1段下げるには実寸で12pxを指定する */}
+            左端は社名の列（順位30px＋間隔10px＋ロゴ34px＋間隔14px＝88px）に揃える。 */}
+        {/* 説明文は11px。text-xs はスマホで13pxに底上げされるため実寸で指定する */}
         {company.description && (
-          <p className="mt-1 pl-[84px] text-[12px] leading-relaxed text-muted-foreground line-clamp-2">
+          <p className="mt-1 pl-[88px] text-[11px] leading-relaxed text-muted-foreground line-clamp-2">
             {company.description}
           </p>
         )}
