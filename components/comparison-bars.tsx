@@ -35,7 +35,7 @@ export function ComparisonBars({
 }) {
   const top = max ?? Math.max(...rows.map((r) => r.value), 1)
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-2.5 md:space-y-2">
       {rows.map((r) => {
         const width = Math.max(0, Math.min(100, (r.value / top) * 100))
         const labelInner = (
@@ -52,9 +52,11 @@ export function ComparisonBars({
         return (
           <li
             key={`${r.label}-${r.value}`}
-            className="grid grid-cols-[minmax(0,7rem)_1fr_auto] md:grid-cols-[minmax(0,13rem)_1fr_auto] items-center gap-2 md:gap-3"
+            className="grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,16rem)_1fr_auto] items-center gap-x-2 gap-y-0.5 md:gap-3"
           >
-            <span className={`truncate text-xs md:text-sm ${r.highlight ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+            {/* スマホは名前を棒の上の行に出す。横に並べると名前の欄が狭く、
+                「不動産・デベロッパー業界の…」のように肝心の部分が切れていた */}
+            <span className={`col-span-2 md:col-span-1 truncate text-xs md:text-sm ${r.highlight ? "font-bold text-foreground" : "text-muted-foreground"}`}>
               {r.href ? (
                 <Link href={r.href} className="hover:underline">
                   {labelInner}
@@ -64,9 +66,15 @@ export function ComparisonBars({
               )}
             </span>
             <span className="block h-3.5" aria-hidden="true">
+              {/*【色は style で指定】このサイトの Tailwind 設定では、色を oklch(var(--x)) の形で
+                  定義しているため「bg-muted-foreground/30」のような透明度付きのクラスが生成されない。
+                  そのせいで灰色の棒が描かれていなかった。透明度付きの色は直接書く。 */}
               <span
-                className={`block h-full rounded-sm ${r.highlight ? "bg-primary" : "bg-muted-foreground/30"}`}
-                style={{ width: `${width}%` }}
+                className="block h-full rounded-sm"
+                style={{
+                  width: `${width}%`,
+                  backgroundColor: r.highlight ? "oklch(var(--primary))" : "oklch(var(--muted-foreground) / 0.35)",
+                }}
               />
             </span>
             <span className={`text-right text-xs md:text-sm font-bold tabular whitespace-nowrap ${r.highlight ? "text-primary" : "text-foreground"}`}>
