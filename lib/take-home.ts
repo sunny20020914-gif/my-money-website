@@ -108,7 +108,7 @@ export function buildTakeHomePage(amount: number, all: CompanyData[]): TakeHomeP
     {
       label: "健康保険料",
       value: est.healthInsurance,
-      note: "医療費の自己負担を3割に抑えるための保険。会社と折半で負担します。",
+      note: "医療費の自己負担を3割に抑えるための保険。会社と折半で負担します。2026年4月からは子ども・子育て支援金（本人負担0.115%）も一緒に引かれます。",
     },
     {
       label: "厚生年金保険料",

@@ -107,7 +107,7 @@ export default function AnnualTakeHomeIndexPage() {
               <div className="overflow-hidden rounded-2xl border bg-card">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
+                    <tr className="border-b bg-muted text-xs text-muted-foreground">
                       <th scope="col" className="p-3 text-left font-medium">年収（額面）</th>
                       <th scope="col" className="p-3 text-right font-medium">年間の手取り</th>
                       <th scope="col" className="p-3 text-right font-medium">月あたり</th>

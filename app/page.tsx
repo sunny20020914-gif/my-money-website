@@ -1,3 +1,4 @@
+import { MoneyToolsLinks } from "@/components/money-tools-links"
 import { FISCAL_YEAR, SITE_NAME, SITE_URL, REVALIDATE_FRESH } from "@/lib/config"
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
@@ -107,6 +108,8 @@ export default function HomePage() {
         <Header />
         <main>
           <HeroSection />
+          {/* 手取り・貯金はアクセス上位のため、ヒーローの直後に入口を置く */}
+          <MoneyToolsLinks />
           {/* 【並び順の理由】以前はヒーローの直後に SiteGuide（目的から探す）を
               置いていたが、15枚のカードがランキングを画面のはるか下へ押し下げていた。
               トップに来た人がまず見たいのは「どの企業の初任給が高いのか」という

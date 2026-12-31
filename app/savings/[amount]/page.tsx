@@ -124,7 +124,7 @@ export default async function SavingsPage({ params }: Props) {
             </header>
 
             {/* 結論を先に。1つの数字ではなく幅で示す */}
-            <section className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 md:p-7 mb-8">
+            <section className="rounded-2xl border-2 border-[oklch(var(--primary)/0.3)] bg-[oklch(var(--primary)/0.05)] p-5 md:p-7 mb-8">
               <p className="text-sm text-muted-foreground mb-1">毎月の貯金額の目安</p>
               <p className="text-3xl md:text-4xl font-bold text-primary tabular mb-1">
                 {d.paces[0].monthly.toLocaleString()}〜{d.paces[1].monthly.toLocaleString()}
@@ -218,7 +218,7 @@ export default async function SavingsPage({ params }: Props) {
                   <div
                     key={s.key}
                     className={`rounded-2xl border p-4 md:p-5 ${
-                      s.beatsAverage ? "border-primary/40 bg-primary/5" : "bg-card"
+                      s.beatsAverage ? "border-[oklch(var(--primary)/0.4)] bg-[oklch(var(--primary)/0.05)]" : "bg-card"
                     }`}
                   >
                     <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
@@ -269,7 +269,7 @@ export default async function SavingsPage({ params }: Props) {
                 </div>
                 <div
                   className={`rounded-2xl border p-4 ${
-                    d.goalAt30.achievable ? "border-primary/40 bg-primary/5" : "bg-card"
+                    d.goalAt30.achievable ? "border-[oklch(var(--primary)/0.4)] bg-[oklch(var(--primary)/0.05)]" : "bg-card"
                   }`}
                 >
                   <p className="text-xs text-muted-foreground mb-1">

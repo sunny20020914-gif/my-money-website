@@ -116,7 +116,7 @@ export default async function TakeHomePage({ params }: Props) {
             </header>
 
             {/* 【結論を先に】検索結果から来た読者が最初に見る位置に答えを置く */}
-            <section className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 md:p-7 mb-8">
+            <section className="rounded-2xl border-2 border-[oklch(var(--primary)/0.3)] bg-[oklch(var(--primary)/0.05)] p-5 md:p-7 mb-8">
               <p className="text-sm text-muted-foreground mb-1">1年目の手取り（月）</p>
               <p className="text-4xl md:text-5xl font-bold text-primary tabular mb-4">
                 約{data.netFirstYear.toLocaleString()}
@@ -159,7 +159,7 @@ export default async function TakeHomePage({ params }: Props) {
                         </td>
                       </tr>
                     ))}
-                    <tr className="bg-muted/50">
+                    <tr className="bg-muted">
                       <th scope="row" className="p-4 text-left font-bold">天引きの合計（1年目）</th>
                       <td className="p-4 text-right font-bold tabular text-foreground whitespace-nowrap">
                         −{yen(data.deductionFirstYear)}

@@ -23,3 +23,8 @@ components/article-preview.tsx・industry-overview.tsx・ranking-stats.tsx は�
 app/industries/[industry]/page.tsx / app/savings/[amount]/page.tsx /
 app/take-home/[amount]/page.tsx / app/take-home/annual/[amount]/page.tsx
 ■ config.ts をバックアップ済み
+
+■ 手取り計算の更新（2027/1）でバックアップしたファイル
+lib/net-salary.ts / lib/take-home.ts / lib/annual-take-home.ts / app/simulator/page.tsx /
+components/simulator-client.tsx / app/take-home/*.tsx / app/savings/*.tsx / app/grad/[grad]/page.tsx
+新しく作ったファイル: components/money-tools-links.tsx（戻すときは削除し、app/page.tsx の <MoneyToolsLinks /> を消す）

@@ -1241,7 +1241,7 @@ export function RankingPageClient({
                     </h3>
                     <p className="text-[15px] md:text-base leading-relaxed text-muted-foreground">
                       額面から社会保険料と所得税が引かれるため、手取りはおおむね額面の8割前後になります。
-                      月30万円なら手取りは24万円台が目安です。
+                      月30万円なら手取りは25万円前後が目安です（1年目）。
                       さらに<strong className="text-foreground">2年目からは住民税が加わる</strong>点に注意が必要です。
                       1年目は前年の所得がないため住民税がかかりませんが、2年目に月1〜2万円ほど引かれ、
                       額面が変わらなくても手取りが減ったように感じます。

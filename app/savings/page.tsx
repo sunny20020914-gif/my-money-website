@@ -101,7 +101,7 @@ export default function SavingsIndexPage() {
               <div className="overflow-hidden rounded-2xl border bg-card">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
+                    <tr className="border-b bg-muted text-xs text-muted-foreground">
                       <th scope="col" className="p-3 text-left font-medium">手取り（月）</th>
                       <th scope="col" className="p-3 text-right font-medium">月の貯金目安</th>
                       <th scope="col" className="p-3 text-right font-medium hidden sm:table-cell">年間</th>

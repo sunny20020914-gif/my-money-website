@@ -27,7 +27,7 @@ const faq = [
   {
     question: "初任給の手取りはどうやって計算しますか？",
     answer:
-      "額面月給から社会保険料（健康保険料 約5%、厚生年金保険料 9.15%、雇用保険料 0.55%）と所得税（源泉徴収）を差し引いた金額が手取りです。目安として額面の80〜85%程度になります。",
+      "額面月給から社会保険料（健康保険料 約5%＋子ども・子育て支援金0.115%、厚生年金保険料 9.15%、雇用保険料 0.5%）と所得税（源泉徴収）を差し引いた金額が手取りです。目安として額面の80〜85%程度になります。",
   },
   {
     question: "新卒1年目は手取りが多いのはなぜですか？",
@@ -112,12 +112,12 @@ export default async function SimulatorPage() {
 
             {/* --- 解説（SEO用の静的コンテンツ） --- */}
             <section className="space-y-4">
-              <h2 className="text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2">
+              <h2 className="text-lg md:text-xl font-bold text-primary border-b-2 border-[oklch(var(--primary)/0.5)] pb-2">
                 初任給から引かれるお金の内訳
               </h2>
               <div className="space-y-3 text-[15px] leading-relaxed">
                 <p>
-                  額面の初任給からは、健康保険料（料率約10%を会社と折半）、厚生年金保険料（18.3%を折半）、雇用保険料（本人負担0.55%）の社会保険料と、所得税（源泉徴収）が毎月差し引かれます。
+                  額面の初任給からは、健康保険料（料率約10%を会社と折半。2026年4月からは子ども・子育て支援金0.23%も折半で加わる）、厚生年金保険料（18.3%を折半）、雇用保険料（本人負担0.5%）の社会保険料と、所得税（源泉徴収）が毎月差し引かれます。
                   合計すると額面のおよそ15〜20%にあたります。
                 </p>
                 <p>
@@ -134,7 +134,7 @@ export default async function SimulatorPage() {
 
             {/* --- FAQ --- */}
             <section className="space-y-4">
-              <h2 className="text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2">
+              <h2 className="text-lg md:text-xl font-bold text-primary border-b-2 border-[oklch(var(--primary)/0.5)] pb-2">
                 手取り計算に関するよくある質問
               </h2>
               <dl className="space-y-5">

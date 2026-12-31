@@ -114,7 +114,7 @@ export default async function AnnualTakeHomePage({ params }: Props) {
             </header>
 
             {/* 結論を先に置く。検索結果から来た読者が最初に見る位置 */}
-            <section className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 md:p-7 mb-8">
+            <section className="rounded-2xl border-2 border-[oklch(var(--primary)/0.3)] bg-[oklch(var(--primary)/0.05)] p-5 md:p-7 mb-8">
               <p className="text-sm text-muted-foreground mb-1">年間の手取り</p>
               <p className="text-4xl md:text-5xl font-bold text-primary tabular mb-4">
                 約{d.netAnnual.toLocaleString()}
@@ -156,7 +156,7 @@ export default async function AnnualTakeHomePage({ params }: Props) {
                         </td>
                       </tr>
                     ))}
-                    <tr className="bg-muted/50">
+                    <tr className="bg-muted">
                       <th scope="row" className="p-4 text-left font-bold">天引きの合計（年間）</th>
                       <td className="p-4 text-right font-bold tabular text-foreground whitespace-nowrap">
                         −{yen(d.deductionAnnual)}

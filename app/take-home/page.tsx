@@ -108,7 +108,7 @@ export default function TakeHomeIndexPage() {
                           小さすぎ、どの列が何なのか読み取りにくかった。
                           表の見出しは一度読めば済むものではなく、
                           41行をスクロールしながら何度も参照する。 */}
-                    <tr className="border-b bg-muted/50 text-sm text-muted-foreground">
+                    <tr className="border-b bg-muted text-sm text-muted-foreground">
                       <th scope="col" className="p-3 text-left font-medium">額面（月）</th>
                       <th scope="col" className="p-3 text-right font-medium">1年目の手取り</th>
                       <th scope="col" className="p-3 text-right font-medium">2年目以降</th>

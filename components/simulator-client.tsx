@@ -161,10 +161,10 @@ function SimulatorForm({ companies }: { companies: SimulatorCompany[] }) {
 
       {/* --- 結果 --- */}
       {est ? (
-        <Card className="py-0 gap-0 border-primary/40">
+        <Card className="py-0 gap-0 border-[oklch(var(--primary)/0.4)]">
           <CardContent className="p-4 md:p-6 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-lg bg-primary/10 p-4 text-center">
+              <div className="rounded-lg bg-[oklch(var(--primary)/0.1)] p-4 text-center">
                 <p className="text-sm text-muted-foreground">手取り（1年目・住民税なし）</p>
                 <p className="text-2xl md:text-3xl font-bold text-primary">
                   約{yen(roundNet(est.netMonthlyFirstYear))}<span className="text-sm font-normal">/月</span>
@@ -187,7 +187,7 @@ function SimulatorForm({ companies }: { companies: SimulatorCompany[] }) {
                      どの行とどの金額が対応するのか追いにくかった。
                      スマホは幅が狭く今のままで詰まって見えるのでmd以上のみ。 */}
               <dl className="text-sm md:text-base divide-y">
-                <div className="flex justify-between py-1.5"><dt className="text-muted-foreground">健康保険料</dt><dd>{yen(est.healthInsurance)}</dd></div>
+                <div className="flex justify-between py-1.5"><dt className="text-muted-foreground">健康保険料（子育て支援金を含む）</dt><dd>{yen(est.healthInsurance)}</dd></div>
                 <div className="flex justify-between py-1.5"><dt className="text-muted-foreground">厚生年金保険料</dt><dd>{yen(est.pension)}</dd></div>
                 <div className="flex justify-between py-1.5"><dt className="text-muted-foreground">雇用保険料</dt><dd>{yen(est.employmentInsurance)}</dd></div>
                 <div className="flex justify-between py-1.5"><dt className="text-muted-foreground">所得税（源泉徴収）</dt><dd>{yen(est.incomeTaxMonthly)}</dd></div>
@@ -211,7 +211,7 @@ function SimulatorForm({ companies }: { companies: SimulatorCompany[] }) {
             )}
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              ※健康保険料率10%（労使折半）・厚生年金18.3%（労使折半）・雇用保険0.55%・所得税（復興特別所得税込み）で計算した概算です。
+              ※健康保険料率10%＋子ども・子育て支援金0.23%（いずれも労使折半）・厚生年金18.3%（労使折半）・雇用保険0.5%・所得税（復興特別所得税込み、2026・2027年分の基礎控除）で計算した概算です。
               賞与分は月給と同率で控除される前提の簡易計算です。実際の手取りは勤務地の保険料率や手当・控除により変わります。
             </p>
           </CardContent>
