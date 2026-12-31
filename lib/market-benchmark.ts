@@ -56,7 +56,7 @@ export function buildMarketComparison(
 
   return (
     `${b.surveyName}によると、${b.yearLabel}の大学卒の平均初任給は${yen(b.universityGraduate)}（前年比+${b.universityGraduateYoY}%）で、初めて26万円台に到達しました。` +
-    `一方、当サイト掲載${listedCount}社の平均は${yen(siteAverage)}で、世間の平均を${yen(Math.abs(diff))}（約${times}倍）上回っています。` +
+    `一方、当サイト掲載企業の平均は${yen(siteAverage)}で、世間の平均を${yen(Math.abs(diff))}（約${times}倍）上回っています。` +
     `これは当サイトが初任給の高い企業を中心に収録しているためで、日本全体の相場ではありません。` +
     `一般的な水準を知りたい場合は上記の公的統計を、高待遇の企業を探したい場合は当サイトのランキングをご覧ください。`
   )

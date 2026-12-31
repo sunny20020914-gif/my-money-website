@@ -6,6 +6,7 @@ import { TrendingUpIcon, Building2Icon, ArrowRightIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { fetchRankingDataServer } from "@/lib/sheets"
+import { CompanyLogo } from "@/components/company-logo"
 // ランキングカードと同じ「空欄は - で表示する」ルールを共有する
 import { formatWithUnit, formatYear, formatYen } from "@/lib/format"
 
@@ -25,9 +26,9 @@ export async function RankingPreview() {
   if (topCompanies.length === 0) return null
 
   return (
-    <section className="pt-8 pb-20 bg-card/30">
+    <section className="pt-8 pb-12 md:pb-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <div className="text-center mb-6 md:mb-8">
           <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
             <TrendingUpIcon className="w-4 h-4 mr-2" />
             最新ランキング
@@ -41,6 +42,10 @@ export async function RankingPreview() {
           <p className="text-[15px] md:text-lg text-muted-foreground text-balance max-w-2xl mx-auto">
             {FISCAL_YEAR}年度データの上位5社を抜粋しています。全社の順位と手取り額は各ランキングページで確認できます。
           </p>
+          {/* 数字の根拠をすぐ確かめられるよう、下部の「このサイトのデータについて」へ飛ばす */}
+          <p className="mt-2 text-sm">
+            <Link href="/#data-policy" className="text-primary hover:underline">出典と集計方法</Link>
+          </p>
         </div>
 
         <div className="max-w-4xl mx-auto">
@@ -53,33 +58,28 @@ export async function RankingPreview() {
             </CardHeader>
             <CardContent className="p-1">
               <div className="divide-y divide-border">
+                {/* 同額は同順位になったため、順位は key に使えない（重複する）。id を使う */}
                 {topCompanies.map((company: any) => (
-                  <div key={company.rank} className="hover:bg-muted/30 transition-colors">
-                    {/* PC (lg以上) 用のレイアウト */}
-                    <div className="hidden lg:flex items-center justify-between p-8">
-                      <div className="flex items-center gap-6">
-                        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold text-lg">
+                  <div key={company.id || company.company} className="hover:bg-muted/30 transition-colors">
+                    {/* PC (lg以上) 用のレイアウト
+                        【ランキングページのカードと同じ大きさ】以前は1社に約200pxを使っていた。
+                        順位の丸・ロゴ44px、社名16px、金額22px、従業員数13px、ボタン32pxに揃える。 */}
+                    <div className="hidden lg:flex items-center justify-between gap-4 px-5 py-[14px]">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className={`flex items-center justify-center w-11 h-11 rounded-full font-bold text-lg shrink-0 ${company.rank <= 3 ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>
                           {company.rank}
                         </div>
-                        {company.logo || company.domain ? (
-                          <Image
-                            src={company.logo || (company.domain ? `https://logo.clearbit.com/${company.domain}` : "/placeholder.svg")}
-                            alt={`${company.company}のロゴ`}
-                            className="w-16 h-16 rounded-lg object-contain"
-                            width={64}
-                            height={64}
-                          />
-                        ) : (
-                          <div className="w-16 h-16 rounded-lg bg-muted/50" />
-                        )}
-                        <div>
-                          {/* 【クロール導線】社名を企業詳細ページへのリンクにする。
-                              トップページはGooglebotが最も頻繁に訪れるページだが、
-                              以前はここから企業詳細へのリンクが1本も無かった。
-                              企業詳細238本のうち115本が「一度もクロールされていない」
-                              状態だったことへの、最も低コストな対策。
+                        <CompanyLogo
+                          logo={company.logo}
+                          domain={company.domain}
+                          company={company.company}
+                          size={44}
+                          className="w-11 h-11 rounded-lg object-contain shrink-0"
+                        />
+                        <div className="min-w-0">
+                          {/* 【クロール導線】社名を企業詳細ページへのリンクにする（トップから企業ページへの導線）。
                               idが無い企業（スプシのL列が空）ではリンクにしない。 */}
-                          <h3 className="font-semibold text-foreground text-xl mb-2">
+                          <h3 className="text-base font-bold text-foreground leading-snug">
                             {company.id ? (
                               <Link href={`/companies/${company.id}`} className="hover:text-primary hover:underline transition-colors">
                                 {company.company}
@@ -88,26 +88,36 @@ export async function RankingPreview() {
                               company.company
                             )}
                           </h3>
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-1 mt-1">
                             {company.industry.split('/').map((industry: string, i: number) => (
-                              <Badge key={i} variant="outline" className="text-sm">{industry}</Badge>
+                              <Badge key={i} variant="secondary" className="text-xs">{industry}</Badge>
                             ))}
                           </div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="mb-3">
-                          <div className="text-sm text-muted-foreground mb-1">初任給（月額）</div>
-                          <div className="text-3xl font-bold text-foreground">
+                      <div className="flex items-center gap-5 shrink-0">
+                        <div className="text-right">
+                          <div className="text-xs text-muted-foreground">初任給（月額）</div>
+                          <div className="text-[22px] leading-tight font-bold text-primary tabular">
                             {formatYen(company.baseMonthly)}
                           </div>
                         </div>
-                        <div className="mb-2">
-                          <div className="text-sm text-muted-foreground mb-1">想定年収</div>
-                          <div className="text-lg font-semibold text-muted-foreground">
-                            {formatYen(company.annualSalary)}
-                          </div>
+                        <div className="text-right w-24">
+                          <div className="text-xs text-muted-foreground">想定年収</div>
+                          <div className="text-[13px] font-semibold text-foreground tabular">{formatYen(company.annualSalary)}</div>
                         </div>
+                        <div className="text-right w-24">
+                          <div className="text-xs text-muted-foreground">従業員数</div>
+                          <div className="text-[13px] font-semibold text-foreground">{formatWithUnit(company.employees, "人")}</div>
+                        </div>
+                        {company.id && (
+                          <Button asChild size="sm" className="h-8 text-[13px] font-semibold">
+                            <Link href={`/companies/${company.id}`}>
+                              詳しく見る
+                              <ArrowRightIcon className="ml-1 h-3.5 w-3.5" />
+                            </Link>
+                          </Button>
+                        )}
                       </div>
                     </div>
 

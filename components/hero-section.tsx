@@ -2,6 +2,7 @@ import { ArrowRightIcon, DatabaseIcon } from "lucide-react"
 import Link from "next/link"
 import { FISCAL_YEAR } from "@/lib/config"
 import { Button } from "@/components/ui/button"
+import { CompanySearch } from "@/components/company-search"
 
 /**
  * 【重要・カニバリゼーション対策】
@@ -57,7 +58,7 @@ export function HeroSection() {
    */
 
   return (
-    <section className="relative pt-16 lg:pt-24 pb-4 overflow-hidden">
+    <section className="relative pt-10 lg:pt-16 pb-4">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -78,48 +79,25 @@ export function HeroSection() {
             </span>
           </h1>
 
-          <p className="jp-lead text-[17px] md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-[1.85]">
-            初任給の額面だけでなく、手取り・入社後の平均年収・業績まで
-            <br className="hidden md:block" />
-            確認できるデータサイトです。
-          </p>
+          {/*【見出しのすぐ下に社名検索】就活生の多くは気になる社名を持ってトップに来る。
+              以前は「企業名から探す」ボタンで一覧へ送り、そこから目で探してもらっていた。
+              トップの入口で直接社名を打てるようにし、選べば企業ページへ直行させる。
+              以前ここにあった説明文（初任給の額面だけでなく…）は、検索窓を上げるために外した。 */}
+          <div className="max-w-2xl mx-auto">
+            <CompanySearch size="lg" placeholder="企業名で検索（例：アクセンチュア）" />
+          </div>
 
-          {/*【手取りシミュレーターを上に出した理由】
-              GA4の実測で、シミュレーターは滞在93秒（全ページ中で最長クラス）、
-              表示回数も前期比+84%と最も伸びている。手取り系全体も+66%。
-              にもかかわらず、トップからの導線は下部の「目的から探す」の
-              カード1枚だけで、1画面目に出ていなかった。
-
-              ランキングを主ボタンとして残しつつ、2行目に並べて
-              最初の画面に入れる。3つを縦に積むとランキング本体が
-              また下がるため、2段構成にしている。 */}
-          <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-row sm:gap-3 sm:justify-center sm:items-center">
-            <Button asChild size="lg" className="w-full sm:w-auto text-base px-8 py-6 bg-primary">
+          {/* 検索の下に、ランキングと手取り計算への入口 */}
+          <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+            <Button asChild size="lg" className="text-base px-8 h-12">
               <Link href="/ranking">
                 初任給ランキングを見る
                 <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Link>
             </Button>
-            {/* スマホでは2列に並べる。縦に3つ積むとランキング本体が
-                1画面目から押し出されるため。PCでは横一列。 */}
-            <div className="grid grid-cols-2 gap-3 sm:contents">
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="text-base px-4 sm:px-8 py-6 bg-transparent border-border"
-              >
-                <Link href="/simulator">手取りを計算する</Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="text-base px-4 sm:px-8 py-6 bg-transparent border-border"
-              >
-                <Link href="/companies">企業名から探す</Link>
-              </Button>
-            </div>
+            <Button asChild variant="outline" size="lg" className="text-base px-8 h-12 bg-transparent">
+              <Link href="/simulator">手取りを計算する</Link>
+            </Button>
           </div>
         </div>
       </div>

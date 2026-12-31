@@ -55,10 +55,17 @@ const config = {
           foreground: "oklch(var(--card-foreground))",
         },
       },
+      // 角丸はカード・ボタン・入力欄とも4pxに統一する（--radius）。
+      // rounded-xl / 2xl などをコード側で個別に書き換えると漏れが出るため、
+      // ここで全段階を同じ値に寄せる。rounded-full（丸）だけは従来どおり。
       borderRadius: {
+        sm: "var(--radius)",
+        DEFAULT: "var(--radius)",
+        md: "var(--radius)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius)",
+        "2xl": "var(--radius)",
+        "3xl": "var(--radius)",
       },
       typography: ({ theme }) => ({
         DEFAULT: {

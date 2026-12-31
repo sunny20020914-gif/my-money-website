@@ -53,7 +53,7 @@ export function RankingStats() {
                   </div>
                   <p
                     className={`text-xs font-medium ${
-                      stat.changeType === "increase" ? "text-accent" : "text-destructive"
+                      stat.changeType === "increase" ? "text-primary" : "text-destructive"
                     }`}
                   >
                     {stat.change}

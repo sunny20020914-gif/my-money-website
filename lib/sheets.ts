@@ -19,6 +19,12 @@ export interface CompanyData {
   domain?: string
   logo?: string
   salaryUrl?: string // 給与関連のURL
+  /**
+   * Z列: 検索用の読み・別名（任意）。カンマ区切り。
+   * 例「あくせんちゅあ,アクセンチュア」。先頭は企業一覧の五十音分けにも使う読み（ひらがな）。
+   * 英字の社名（Accenture など）をカタカナでも検索できるようにするための列。
+   */
+  searchTerms?: string
   // --- 財務指標（N列以降・任意）---
   // 出典: EDINET（金融庁）／有価証券報告書。スプシに列が無い／空欄なら undefined となり、
   // UI側では該当項目が自動的に非表示になる。
@@ -246,6 +252,7 @@ export async function fetchRankingDataServer(rankingType: RankingType = "annual"
         logo: row[10] || undefined, // K列
         id: id, // L列
         salaryUrl: row[12] || undefined, // M列
+        searchTerms: row[25] || undefined, // Z列: 検索用の読み・別名
       }
 
       return {
@@ -282,10 +289,22 @@ export async function fetchRankingDataServer(rankingType: RankingType = "annual"
     // 月額額面ランキング: 年俸タブのうち月額が数値で入っている企業のみを
     // 月額降順に並べ替え、順位を振り直して返す（月額未記載の企業は載せない）
     if (rankingType === "monthly") {
-      return companies
+      // 【同額は同順位】以前は並べた順に 1,2,3… と振っていたため、
+      // 同じ60万円の2社が2位と3位に分かれ、データの根拠が無い差が付いて見えた。
+      // 同じ金額なら同じ順位にし、次は人数分飛ばす（1, 2, 2, 4 …）。
+      // 企業ページの「◯社中◯位」（lib/company-stats.ts）も同じ数え方。
+      const sorted = companies
         .filter((c) => typeof c.baseMonthly === "number" && c.baseMonthly > 0)
         .sort((a, b) => (b.baseMonthly as number) - (a.baseMonthly as number))
-        .map((c, i) => ({ ...c, rank: i + 1 }))
+      let prevAmount: number | null = null
+      let prevRank = 0
+      return sorted.map((c, i) => {
+        const amount = c.baseMonthly as number
+        const rank = amount === prevAmount ? prevRank : i + 1
+        prevAmount = amount
+        prevRank = rank
+        return { ...c, rank }
+      })
     }
 
     return companies

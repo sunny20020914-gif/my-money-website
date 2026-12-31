@@ -37,11 +37,7 @@ export function Footer() {
                   掲載企業一覧
                 </Link>
               </li>
-              <li>
-                <Link href="/featured" className="text-muted-foreground hover:text-foreground transition-colors">
-                  注目企業
-                </Link>
-              </li>
+              {/*「注目企業」は外した（出典が不明な情報のため、ページごと非公開にした） */}
               <li>
                 {/* 額面別の手取りページ41本への入口。全ページのフッターに置くことで
                     どこからでも到達でき、クローラーにも発見されやすくなる */}

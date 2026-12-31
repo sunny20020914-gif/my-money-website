@@ -19,6 +19,10 @@ const nextConfig = {
   // 旧「業界別分析」ページは /industries に統合。旧URLを 308 で恒久リダイレクトする。
   async redirects() {
     return [
+      // 【注目企業ページを非公開】掲載内容の出典が不明で、サイトの信頼性を損なうため。
+      // 「一旦」の非公開なので恒久転送(308)ではなく一時転送(307)にしている。
+      // 再公開するときはこの1件を消し、ヘッダー・フッター・sitemap のリンクを戻す。
+      { source: "/featured", destination: "/", permanent: false },
       {
         source: "/industry-analysis",
         destination: "/industries",

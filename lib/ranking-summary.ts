@@ -108,7 +108,7 @@ export function buildRankingFaq(
   const faq: RankingFaqItem[] = []
 
   if (s.avgMonthly !== null) {
-    let a = `当サイト掲載${s.withMonthly}社の平均初任給は月額${yen(s.avgMonthly)}です（${fiscalYear}年度・当サイト調べ）。`
+    let a = `当サイト掲載企業の平均初任給は月額${yen(s.avgMonthly)}です（${fiscalYear}年度・当サイト調べ）。`
     if (s.medianMonthly !== null) {
       a += `中央値は${yen(s.medianMonthly)}で、平均は一部の高額企業に引き上げられるため、実感に近いのは中央値です。`
     }
@@ -125,7 +125,7 @@ export function buildRankingFaq(
   if (s.withMonthly > 0) {
     faq.push({
       question: `初任給30万円以上の企業は何社ありますか？`,
-      answer: `当サイト掲載${s.withMonthly}社のうち、月額30万円以上は${s.over30}社、35万円以上は${s.over35}社、40万円以上は${s.over40}社です（${fiscalYear}年度）。`,
+      answer: `当サイト掲載企業のうち、月額30万円以上は${s.over30}社、35万円以上は${s.over35}社、40万円以上は${s.over40}社です（${fiscalYear}年度）。`,
     })
   }
 

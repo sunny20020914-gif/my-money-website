@@ -29,8 +29,9 @@ import { CommentSection } from "@/components/comment-section"
 import { RecentlyViewed } from "@/components/recently-viewed"
 import { CompanyLogo } from "@/components/company-logo"
 import { ShareButtons } from "@/components/share-buttons"
+import { ComparisonBars } from "@/components/comparison-bars"
 import Link from "next/link"
-import { computeCompanyStats, buildLeadSummary, buildRankBadges, buildFaq, rankedIndustries, getRankNeighbors, getCompareCandidates } from "@/lib/company-stats"
+import { computeCompanyStats, buildLeadSummary, buildRankBadges, buildFaq, rankedIndustries, getRankNeighbors, getCompareCandidates, industryLabel } from "@/lib/company-stats"
 import { pairSlug } from "@/lib/compare"
 import { buildAllListDefinitions } from "@/lib/list-definitions"
 import { estimateNetSalary, roundNet } from "@/lib/net-salary"
@@ -226,11 +227,36 @@ export default async function CompanyPage({ params }: Props) {
    * （コード側を触らずにI列から乗り換えられる）。
    */
   const sourceUrl = company.salaryUrl || company.url
-  const hasFinancialSection =
-    financialMetrics.length > 0 ||
-    salaryGrowth !== null ||
-    financialInsight !== null ||
-    businessModel !== null
+
+  /**
+   * 従業員数（F列）が単体か連結か。
+   * F列そのものには区分が無いため、有価証券報告書の列と一致したときだけ書く。
+   *   V列（単体）と同じ数 → 「単体」 / U列（連結）と同じ数 → 「連結」
+   * どちらとも一致しない（有報の無い企業など）ときは推測で書かない。
+   */
+  const employeesBasis = (() => {
+    const e = typeof company.employees === "number" ? company.employees : null
+    if (e === null) return null
+    if (typeof company.parentEmployees === "number" && company.parentEmployees === e) return "単体"
+    if (typeof company.reportedEmployees === "number" && company.reportedEmployees === e) return "連結"
+    return null
+  })()
+
+  /** 掲載企業全体の平均初任給。業界比較の横棒の最後の1本に使う */
+  const siteAvgMonthly = (() => {
+    const vals = allCompanies
+      .map((c) => c.baseMonthly)
+      .filter((v): v is number => typeof v === "number" && v > 0)
+    return vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null
+  })()
+
+  /** 有報の平均年収（万円）。無い企業では「平均年収はいくら？」の見出しごと出さない */
+  const averageSalaryMan =
+    typeof company.averageAnnualSalary === "number" && company.averageAnnualSalary > 0
+      ? company.averageAnnualSalary
+      : null
+  const hasPerformanceSection =
+    financialMetrics.length > 0 || financialInsight !== null || businessModel !== null
 
   /**
    * 【SEO】「企業名 平均年収」向けのFAQを追加する。
@@ -283,19 +309,21 @@ export default async function CompanyPage({ params }: Props) {
    * 実際に出るものだけを載せる（押しても飛び先が無い項目を作らない）。
    * ここの id は各 <section id="..."> と一致させること。
    *
-   * 【置き場所の注意】netSalary・savings・hasFinancialSection・faq を
+   * 【置き場所の注意】netSalary・savings・averageSalaryMan・hasPerformanceSection・faq を
    * 参照しているので、それらの const 宣言より後ろに置くこと。
    * 前に置くと一時的death zoneに触れて
    * 「Cannot access 'netSalary' before initialization」でビルドが落ちる。
    */
+  // 並びは本文のセクション順と同じにする
   const navItems: SectionNavItem[] = [
     { id: "salary", label: "給与" },
+    ...(industryComparisons.length > 0 ? [{ id: "industry", label: "業界内の位置" }] : []),
     ...(netSalary ? [{ id: "take-home", label: "手取り" }] : []),
+    ...(averageSalaryMan !== null ? [{ id: "average-salary", label: "平均年収" }] : []),
+    ...(hasPerformanceSection ? [{ id: "financials", label: "業績" }] : []),
     ...(company.long_description || company.strength || company.future_potential || company.salary_details
       ? [{ id: "business", label: "事業内容" }]
       : []),
-    ...(hasFinancialSection ? [{ id: "financials", label: "業績・年収" }] : []),
-    ...(industryComparisons.length > 0 ? [{ id: "industry", label: "業界内の位置" }] : []),
     ...(savings ? [{ id: "savings", label: "貯蓄" }] : []),
     ...(faq.length > 0 ? [{ id: "faq", label: "よくある質問" }] : []),
   ]
@@ -508,7 +536,7 @@ export default async function CompanyPage({ params }: Props) {
                 <h1 className="text-xl md:text-4xl font-bold">{company.company}</h1>
                 <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-3">
                   {company.industry.split("/").map((industry, i) => (
-                    <Badge key={i} variant="secondary">{industry}</Badge>
+                    <Badge key={i} variant="secondary">{industry.trim() === "上場" ? "上場企業" : industry}</Badge>
                   ))}
                   {/* 【「公式サイト」リンクを外した】
                       ここが指していたURL（I列）は、実際には初任給を拾った
@@ -553,23 +581,24 @@ export default async function CompanyPage({ params }: Props) {
                 順位は数値の並びなので、文章にするより一覧にしたほうが速く読める。
                 文章側は「◯◯業界でトップクラス」と1文だけにし、
                 具体的な数字はここのチップに任せる。 */}
+            {/*【順位は1行の文章に】以前は「業界名 ◯位 / ◯社」のチップを4つ並べていたが、
+                チップが2段に折り返して給与カードを押し下げていた。
+                「掲載168社中4位・Web・プラットフォーム業界14社中1位…」と1行にまとめる。
+                「上場」は業界ではないので「上場企業」と書く（lib/company-stats.ts の industryLabel）。 */}
             {rankBadges.length > 0 && (
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {rankBadges.map((b) => (
-                  <li
-                    key={b.label}
-                    className="inline-flex items-baseline gap-1.5 rounded-full border bg-card px-3 py-1"
-                  >
-                    <span className="text-xs text-muted-foreground">{b.label}</span>
-                    <span className="text-sm font-bold text-primary tabular">{b.rank}位</span>
-                    <span className="text-xs text-muted-foreground">/ {b.total}社</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-3 text-[13px] md:text-sm text-muted-foreground leading-relaxed">
+                {[...rankBadges]
+                  .sort((x, y) => (x.label === "掲載全体" ? -1 : y.label === "掲載全体" ? 1 : 0))
+                  .map((b, i) => (
+                    <span key={b.label}>
+                      {i > 0 && "・"}
+                      {b.label === "掲載全体" ? "掲載" : industryLabel(b.label)}
+                      {b.total}社中
+                      <span className="font-bold text-primary tabular">{b.rank}位</span>
+                    </span>
+                  ))}
+              </p>
             )}
-            <p className="mt-2 text-xs text-muted-foreground">
-              最終更新日: <time dateTime={lastUpdated.iso}>{lastUpdated.label}</time>
-            </p>
           </section>
 
           {/*【目次】タブ切り替えの代わりに置いたページ内リンク。
@@ -583,15 +612,17 @@ export default async function CompanyPage({ params }: Props) {
             <Card className="py-0 gap-0">
               <CardContent className="p-4 md:p-6">
                 <div className="grid grid-cols-2 gap-4 md:flex md:flex-wrap md:justify-around md:items-center md:gap-x-8 md:gap-y-6">
-                  {/* 想定年収 */}
-                  <div className="space-y-1 md:text-center">
-                    <p className="text-sm text-muted-foreground">想定年収</p>
-                    <SalaryDisplay value={company.annualSalary} isPrimary />
-                  </div>
+                  {/*【主役は初任給】サイトの主題は初任給なので、一番大きな青い数字は初任給にする。
+                      以前は想定年収が青で目立ち、初任給が脇役に見えていた。 */}
                   {/* 初任給（月額） */}
                   <div className="space-y-1 md:text-center">
                     <p className="text-sm text-muted-foreground">初任給（月額）</p>
-                    <SalaryDisplay value={company.baseMonthly} />
+                    <SalaryDisplay value={company.baseMonthly} isPrimary />
+                  </div>
+                  {/* 想定年収 */}
+                  <div className="space-y-1 md:text-center">
+                    <p className="text-sm text-muted-foreground">想定年収</p>
+                    <SalaryDisplay value={company.annualSalary} />
                   </div>
                   {/*【手取りを一元化】手取りの金額はこのカードにだけ置く。
                       以前は1年目だけをここに出し、下の手取りセクションで
@@ -625,7 +656,12 @@ export default async function CompanyPage({ params }: Props) {
                   </div>
                   <div className="space-y-1 md:text-center">
                     <p className="text-sm text-muted-foreground">従業員数</p>
-                    <p className="text-lg font-semibold whitespace-nowrap">{formatWithUnit(company.employees, "人")}</p>
+                    <p className="text-lg font-semibold whitespace-nowrap">
+                      {formatWithUnit(company.employees, "人")}
+                      {employeesBasis && (
+                        <span className="ml-0.5 text-xs font-normal text-muted-foreground">（{employeesBasis}）</span>
+                      )}
+                    </p>
                   </div>
                 </div>
 
@@ -706,10 +742,73 @@ export default async function CompanyPage({ params }: Props) {
             {/* 【共有ボタンは給与の下】以前は見出しの直下（給与カードより上）にあり、
                 ページを開いた人が真っ先に知りたい金額が共有ボタンの分だけ下に押されていた。
                 共有したくなるのは金額を見たあとなので、給与カードの直後に置く。 */}
+            {/* 更新日は出典のすぐ下に置く（金額がいつ時点かを、金額の近くで示す） */}
+            <p className="mt-2 text-xs text-muted-foreground">
+              最終更新日: <time dateTime={lastUpdated.iso}>{lastUpdated.label}</time>
+            </p>
             <div className="mt-3">
               <ShareButtons url={pageUrl} text={`${company.company}の初任給・年収・手取り情報`} />
             </div>
           </section>
+
+          {/*【配置】貯蓄は平均年収の後ろに置く。
+              いくら貯められるかは、初任給だけでなく入社後にいくらになるかで決まる。
+              有価証券報告書の平均年収を見たあとに読むほうが、金額の意味が掴める。 */}
+
+          {/*【配置】業界内での位置づけを、貯蓄の話より前に置く。
+              「この初任給は業界の中で高いのか」は給与を見た直後に湧く疑問で、
+              貯蓄（いくら貯まるか）はその判断が済んでから読む話。
+              以前はFAQや関連企業より後ろにあり、給与の文脈から遠く離れていた。 */}
+          {/* --- 業界内比較（取得済みランキングデータから算出・所属する全業界分を表示） --- */}
+          {industryComparisons.length > 0 && (
+            <section id="industry" className="space-y-6 scroll-mt-24">
+              <h2 className="text-base md:text-lg font-bold flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                業界内での初任給の位置づけ
+              </h2>
+              {/*【横棒で比べる】以前は「業界平均との差 +¥189,920」を数字で出していたが、
+                  どれくらい高いのかが感覚で掴めなかった。棒は0円から描く（components/comparison-bars.tsx）。 */}
+              {typeof company.baseMonthly === "number" && (
+                <Card className="py-0 gap-0">
+                  <CardContent className="p-4 md:p-6 space-y-4">
+                    <ComparisonBars
+                      rows={[
+                        { label: company.company, value: company.baseMonthly, highlight: true },
+                        ...industryComparisons
+                          .filter((s) => s.industryAvgMonthly !== null)
+                          .map((s) => ({
+                            label: `${industryLabel(s.industry)}の平均`,
+                            value: s.industryAvgMonthly as number,
+                            href: `/industries/${encodeURIComponent(s.industry)}`,
+                          })),
+                        ...(siteAvgMonthly !== null ? [{ label: "掲載企業の平均", value: siteAvgMonthly }] : []),
+                      ]}
+                    />
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {industryComparisons
+                        .map((s) => `${industryLabel(s.industry)}（掲載${s.totalInIndustry}社）で${s.rankInIndustry}位`)
+                        .join("、")}
+                      。業界平均は当サイト掲載企業の平均です。棒は0円から描いています。
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+              {/* 【SEO】業界×給与のクロス条件一覧への内部リンク */}
+              {industryListDefs.length > 0 && (
+                <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
+                  {industryListDefs.map((d) => (
+                    <Link
+                      key={d.slug}
+                      href={`/lists/${encodeURIComponent(d.slug)}`}
+                      className="text-sm text-primary hover:underline"
+                    >
+                      {d.shortName}の企業一覧（{d.count}社）→
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
           {/* --- 手取りの内訳（「企業名 初任給 手取り」で流入を取るための中核セクション）---
               大手就活サイトは額面しか載せないため、控除の内訳まで示せるのが差別化点。
@@ -856,97 +955,26 @@ export default async function CompanyPage({ params }: Props) {
             </section>
           )}
 
-          {/*【配置】事業内容を手取りの直後に置く。
-              手取り（額面からいくら手元に残るか）を見たあと、
-              読み手の関心は「そもそも何をして稼いでいる会社なのか」に移る。
-              給与の数字と、その原資である事業の話を隣り合わせにする。
-              以前は有価証券報告書の業績データより後ろにあり、
-              事業内容にたどり着く前に数表が続いていた。 */}
-          {/* --- 企業概要（事業内容・強み・将来性・給与の補足） --- */}
-          <section id="business" className="space-y-8 scroll-mt-24">
-            {company.long_description && <div className="space-y-3">
-              {/* 「企業名 企業研究」を拾うため、見出しにもキーワードを含める */}
-              {/* 【Safariでの折り返し対策】
-                  以前は「企業研究：{社名}の事業内容」を1つのテキストにしていたため、
-                  Safariで「霞ヶ関キ／ャピタルの事業内容」のように社名の途中で
-                  改行されていた。Chromeは word-break: auto-phrase を解釈するが
-                  Safariは非対応で、日本語をどこでも改行してしまうため。
-
-                  対策は2つ。
-                  ① 「企業研究」を上の行に分離し、社名から始まる行に幅を与える
-                  ② 社名を .jp-nobreak で囲み、その中では改行させない
-                  ②だけだと極端に長い社名がはみ出すので、
-                  overflow-wrap: anywhere を併用して必要なときだけ折り返す。 */}
-              <h3 className="text-xl md:text-2xl font-bold text-primary border-b-2 border-primary/50 pb-2">
-                <span className="flex items-center gap-2 text-sm md:text-base font-semibold text-muted-foreground mb-1">
-                  <Info className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
-                  企業研究
-                </span>
-                <span className="block">
-                  <span className="jp-nobreak">{company.company}</span>の事業内容
-                </span>
-              </h3>
-              <div
-                /* 幅は制限しない。下の「強み」「将来性」カードと左右の位置を揃えるため、
-                   親要素の幅いっぱいに広げる（max-w-[42em]を入れると幅が揃わず不自然になる）。 */
-                className="prose prose-p:text-[17px] md:prose-p:text-lg dark:prose-invert max-w-none leading-relaxed text-foreground"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(company.long_description) }}
-              />
-            </div>}
-
-            {/* 強み・将来性は短文のため2カラムのカード形式で表示（レイアウトの均等化） */}
-            {(company.strength || company.future_potential) && (
-              <div className="grid sm:grid-cols-2 gap-4">
-                {company.strength && (
-                  <Card className="py-0 gap-0">
-                    <CardContent className="p-4 md:p-5">
-                      <h3 className="flex items-center gap-2 text-base md:text-lg font-bold text-primary mb-2">
-                        <TrendingUp className="w-5 h-5" />強み
-                      </h3>
-                      <div
-                        className="prose prose-sm md:prose-base dark:prose-invert max-w-none leading-relaxed text-foreground"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(company.strength) }}
-                      />
-                    </CardContent>
-                  </Card>
-                )}
-                {company.future_potential && (
-                  <Card className="py-0 gap-0">
-                    <CardContent className="p-4 md:p-5">
-                      <h3 className="flex items-center gap-2 text-base md:text-lg font-bold text-primary mb-2">
-                        <Sparkles className="w-5 h-5" />将来性
-                      </h3>
-                      <div
-                        className="prose prose-sm md:prose-base dark:prose-invert max-w-none leading-relaxed text-foreground"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdown(company.future_potential) }}
-                      />
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            )}
-
-            {company.salary_details && <div className="space-y-3">
-              <h3 className="flex items-center gap-2.5 text-xl md:text-2xl font-bold text-primary border-b-2 border-primary/50 pb-2">
-                <DollarSign className="w-5 h-5" />給与に関する補足
-              </h3>
-              <div
-                className="prose prose-p:text-[17px] md:prose-p:text-base dark:prose-invert max-w-none md:max-w-[42em] leading-relaxed text-foreground"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(company.salary_details) }}
-              />
-            </div>}
-          </section>
-
-
-          {/* --- 有価証券報告書ベースの給与・業績データ ---
-              【配置】給与情報の直後、企業概要より前に置く。ページで最も価値のあるデータのため。
-              大手就活サイトは初任給しか持たず、財務メディアは初任給を持たないため、
-              「入社後にどれだけ伸びるか」を示せるのは当サイトだけの強み。 */}
-          {hasFinancialSection && (
-            <section id="financials" className="space-y-8 scroll-mt-24">
+          {/* --- 平均年収と伸び率 ---
+              【空の見出しを直した】以前は「◯◯の平均年収はいくら？」のすぐ下に
+              「◯◯の給料はどれくらい上がる？」が続き、見出しの下に答えが無かった。
+              平均年収のデータが無い企業（GMOなど）でも見出しだけが出ていた。
+              ・データが無い企業 → 見出しごと出さない
+              ・ある企業 → 見出しの直後に答えの数字を置く */}
+          {averageSalaryMan !== null && (
+            <section id="average-salary" className="space-y-6 scroll-mt-24">
               <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
                 {company.company}の平均年収はいくら？
               </h2>
+              <div>
+                <p className="text-2xl md:text-3xl font-bold tabular">
+                  {Math.round(averageSalaryMan).toLocaleString()}
+                  <span className="text-base font-semibold">万円</span>
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  全社員の平均年間給与（有価証券報告書・提出会社単体）。管理職・ベテラン社員を含みます。
+                </p>
+              </div>
 
               {/* 初任給 → 平均年収の伸び */}
               {salaryGrowth && (
@@ -1054,12 +1082,19 @@ export default async function CompanyPage({ params }: Props) {
                 </div>
               )}
 
+            </section>
+          )}
+
+          {/* --- 業績（有価証券報告書） --- */}
+          {hasPerformanceSection && (
+            <section id="financials" className="space-y-8 scroll-mt-24">
+              <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
+                {company.company}の業績は？売上高と利益率
+              </h2>
+
               {/* 財務ハイライト */}
               {financialMetrics.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="jp-heading text-lg font-bold text-foreground">
-                    {company.company}の業績は？売上高と利益率
-                  </h3>
                   <Card className="py-0 gap-0">
                     <CardContent className="p-4 md:p-5">
                       <table className="w-full text-sm md:text-[15px]">
@@ -1178,77 +1213,224 @@ export default async function CompanyPage({ params }: Props) {
             </section>
           )}
 
-
           {/* 広告1/2: 給与・業界内比較を見た直後の自然な区切り（ページ上部で唯一の広告） */}
           <div>
             <DynamicAdBanner />
           </div>
 
-          {/*【配置】貯蓄は平均年収の後ろに置く。
-              いくら貯められるかは、初任給だけでなく入社後にいくらになるかで決まる。
-              有価証券報告書の平均年収を見たあとに読むほうが、金額の意味が掴める。 */}
+          {/*【配置】事業内容を手取りの直後に置く。
+              手取り（額面からいくら手元に残るか）を見たあと、
+              読み手の関心は「そもそも何をして稼いでいる会社なのか」に移る。
+              給与の数字と、その原資である事業の話を隣り合わせにする。
+              以前は有価証券報告書の業績データより後ろにあり、
+              事業内容にたどり着く前に数表が続いていた。 */}
+          {/* --- 企業概要（事業内容・強み・将来性・給与の補足） --- */}
+          <section id="business" className="space-y-8 scroll-mt-24">
+            {company.long_description && <div className="space-y-3">
+              {/* 「企業名 企業研究」を拾うため、見出しにもキーワードを含める */}
+              {/* 【Safariでの折り返し対策】
+                  以前は「企業研究：{社名}の事業内容」を1つのテキストにしていたため、
+                  Safariで「霞ヶ関キ／ャピタルの事業内容」のように社名の途中で
+                  改行されていた。Chromeは word-break: auto-phrase を解釈するが
+                  Safariは非対応で、日本語をどこでも改行してしまうため。
 
-          {/*【配置】業界内での位置づけを、貯蓄の話より前に置く。
-              「この初任給は業界の中で高いのか」は給与を見た直後に湧く疑問で、
-              貯蓄（いくら貯まるか）はその判断が済んでから読む話。
-              以前はFAQや関連企業より後ろにあり、給与の文脈から遠く離れていた。 */}
-          {/* --- 業界内比較（取得済みランキングデータから算出・所属する全業界分を表示） --- */}
-          {industryComparisons.length > 0 && (
-            <section id="industry" className="space-y-6 scroll-mt-24">
-              <h2 className="text-base md:text-lg font-bold flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                業界内での初任給の位置づけ
+                  対策は2つ。
+                  ① 「企業研究」を上の行に分離し、社名から始まる行に幅を与える
+                  ② 社名を .jp-nobreak で囲み、その中では改行させない
+                  ②だけだと極端に長い社名がはみ出すので、
+                  overflow-wrap: anywhere を併用して必要なときだけ折り返す。 */}
+              <h3 className="text-xl md:text-2xl font-bold text-primary border-b-2 border-primary/50 pb-2">
+                <span className="flex items-center gap-2 text-sm md:text-base font-semibold text-muted-foreground mb-1">
+                  <Info className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
+                  企業研究
+                </span>
+                <span className="block">
+                  <span className="jp-nobreak">{company.company}</span>の事業内容
+                </span>
+              </h3>
+              <div
+                /* 幅は制限しない。下の「強み」「将来性」カードと左右の位置を揃えるため、
+                   親要素の幅いっぱいに広げる（max-w-[42em]を入れると幅が揃わず不自然になる）。 */
+                className="prose prose-p:text-[17px] md:prose-p:text-lg dark:prose-invert max-w-none leading-relaxed text-foreground"
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(company.long_description) }}
+              />
+            </div>}
+
+            {/* 強み・将来性は短文のため2カラムのカード形式で表示（レイアウトの均等化） */}
+            {(company.strength || company.future_potential) && (
+              <div className="grid sm:grid-cols-2 gap-4">
+                {company.strength && (
+                  <Card className="py-0 gap-0">
+                    <CardContent className="p-4 md:p-5">
+                      <h3 className="flex items-center gap-2 text-base md:text-lg font-bold text-primary mb-2">
+                        <TrendingUp className="w-5 h-5" />強み
+                      </h3>
+                      <div
+                        className="prose prose-sm md:prose-base dark:prose-invert max-w-none leading-relaxed text-foreground"
+                        dangerouslySetInnerHTML={{ __html: renderMarkdown(company.strength) }}
+                      />
+                    </CardContent>
+                  </Card>
+                )}
+                {company.future_potential && (
+                  <Card className="py-0 gap-0">
+                    <CardContent className="p-4 md:p-5">
+                      <h3 className="flex items-center gap-2 text-base md:text-lg font-bold text-primary mb-2">
+                        <Sparkles className="w-5 h-5" />将来性
+                      </h3>
+                      <div
+                        className="prose prose-sm md:prose-base dark:prose-invert max-w-none leading-relaxed text-foreground"
+                        dangerouslySetInnerHTML={{ __html: renderMarkdown(company.future_potential) }}
+                      />
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+
+            {company.salary_details && <div className="space-y-3">
+              <h3 className="flex items-center gap-2.5 text-xl md:text-2xl font-bold text-primary border-b-2 border-primary/50 pb-2">
+                <DollarSign className="w-5 h-5" />給与に関する補足
+              </h3>
+              <div
+                className="prose prose-p:text-[17px] md:prose-p:text-base dark:prose-invert max-w-none md:max-w-[42em] leading-relaxed text-foreground"
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(company.salary_details) }}
+              />
+            </div>}
+          </section>
+
+
+          {/* 広告2/2: 記事本文・FAQを読み終えた後、関連企業への回遊直前（上部広告との隣接を避けるため本文がある場合のみ） */}
+          {(faq.length > 0 || company.long_description || company.strength || company.future_potential || company.salary_details) && (
+            <div>
+              <DynamicAdBanner />
+            </div>
+          )}
+
+          {/* --- 同業界の関連企業（全所属業界から統合・内部リンク強化） --- */}
+          {stats.relatedCompanies.length > 0 && (
+            <section className="space-y-6">
+              <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
+                同じ業界の他の企業
               </h2>
-              {industryComparisons.map((s) => (
-                <Card key={s.industry} className="py-0 gap-0">
-                  <CardContent className="p-4 md:p-6">
-                    <p className="text-sm font-semibold text-primary mb-3">
-                      <Link href={`/industries/${encodeURIComponent(s.industry)}`} className="hover:underline">
-                        {s.industry}業界
-                      </Link>
-                      <span className="text-muted-foreground font-normal">（掲載{s.totalInIndustry}社）</span>
-                    </p>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      <div className="space-y-1 md:text-center">
-                        <p className="text-sm text-muted-foreground">業界内順位</p>
-                        <p className="text-lg md:text-xl font-bold text-primary">
-                          {s.rankInIndustry}位<span className="text-sm font-normal text-muted-foreground"> / {s.totalInIndustry}社中</span>
-                        </p>
-                      </div>
-                      {s.industryAvgMonthly !== null && (
-                        <div className="space-y-1 md:text-center">
-                          <p className="text-sm text-muted-foreground">業界平均（初任給）</p>
-                          <p className="text-lg md:text-xl font-semibold">¥{s.industryAvgMonthly.toLocaleString()}</p>
-                        </div>
-                      )}
-                      {s.diffFromAvgMonthly !== null && (
-                        <div className="space-y-1 md:text-center col-span-2 md:col-span-1">
-                          <p className="text-sm text-muted-foreground">業界平均との差</p>
-                          <p className={`text-lg md:text-xl font-semibold ${s.diffFromAvgMonthly >= 0 ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500"}`}>
-                            {s.diffFromAvgMonthly >= 0 ? "+" : "-"}¥{Math.abs(s.diffFromAvgMonthly).toLocaleString()}
-                          </p>
-                        </div>
-                      )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {stats.relatedCompanies.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/companies/${c.id}`}
+                    className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent transition-colors"
+                  >
+                    <CompanyLogo
+                      logo={c.logo}
+                      domain={c.domain}
+                      company={c.company}
+                      size={40}
+                      className="w-10 h-10 rounded object-contain border bg-background flex-shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate">{c.company}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {typeof c.baseMonthly === "number"
+                          ? `初任給 ¥${c.baseMonthly.toLocaleString()}/月`
+                          : typeof c.annualSalary === "number"
+                            ? `想定年収 ¥${c.annualSalary.toLocaleString()}`
+                            : c.industry.split("/")[0]}
+                      </p>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
-              {/* 【SEO】業界×給与のクロス条件一覧への内部リンク */}
-              {industryListDefs.length > 0 && (
-                <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
-                  {industryListDefs.map((d) => (
-                    <Link
-                      key={d.slug}
-                      href={`/lists/${encodeURIComponent(d.slug)}`}
-                      className="text-sm text-primary hover:underline"
-                    >
-                      {d.shortName}の企業一覧（{d.count}社）→
-                    </Link>
-                  ))}
-                </div>
-              )}
+                  </Link>
+                ))}
+              </div>
+              <div className="flex flex-wrap justify-end gap-x-6 gap-y-1">
+                {stats.industryStats.map((s) => (
+                  <Link
+                    key={s.industry}
+                    href={`/industries/${encodeURIComponent(s.industry)}`}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    {s.industry}業界のランキングをすべて見る →
+                  </Link>
+                ))}
+              </div>
             </section>
           )}
+
+          {/* --- ランキング前後の企業＋比較導線（給与を見た直後の自然な次クリック） --- */}
+          {(neighbors.prev || neighbors.next || compareCandidates.length > 0) && (
+            <section>
+              <Card className="py-0 gap-0">
+                <CardContent className="p-4 md:p-5 space-y-4">
+                  {neighbors.rank !== null && (neighbors.prev || neighbors.next) && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        初任給ランキング {neighbors.rank}位 / {neighbors.total}社中 — 前後の企業
+                      </p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {neighbors.prev ? (
+                          <Link
+                            href={`/companies/${neighbors.prev.id}`}
+                            className="flex items-center gap-2 p-2.5 rounded-lg border bg-card hover:bg-accent transition-colors min-w-0"
+                          >
+                            <span className="text-xs text-muted-foreground flex-shrink-0">↑{neighbors.rank - 1}位</span>
+                            <span className="text-sm font-semibold truncate">{neighbors.prev.company}</span>
+                            {typeof neighbors.prev.baseMonthly === "number" && (
+                              <span className="text-xs text-muted-foreground ml-auto flex-shrink-0 hidden sm:inline">
+                                ¥{neighbors.prev.baseMonthly.toLocaleString()}
+                              </span>
+                            )}
+                          </Link>
+                        ) : <div />}
+                        {neighbors.next ? (
+                          <Link
+                            href={`/companies/${neighbors.next.id}`}
+                            className="flex items-center gap-2 p-2.5 rounded-lg border bg-card hover:bg-accent transition-colors min-w-0"
+                          >
+                            <span className="text-xs text-muted-foreground flex-shrink-0">↓{neighbors.rank + 1}位</span>
+                            <span className="text-sm font-semibold truncate">{neighbors.next.company}</span>
+                            {typeof neighbors.next.baseMonthly === "number" && (
+                              <span className="text-xs text-muted-foreground ml-auto flex-shrink-0 hidden sm:inline">
+                                ¥{neighbors.next.baseMonthly.toLocaleString()}
+                              </span>
+                            )}
+                          </Link>
+                        ) : <div />}
+                      </div>
+                    </div>
+                  )}
+                  {compareCandidates.length > 0 && (
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        {primaryIndustry ? `${primaryIndustry}業界の企業と比較する` : "同業界の企業と比較する"}
+                      </p>
+                      {/* 【rel="nofollow"】比較ページは robots.txt で Disallow にしたが、
+                          リンクが残っているとGooglebotはURLを「発見」し、
+                          Search Console の「検出 - インデックス未登録」に積み上がる。
+                          nofollow を付けて、そもそも辿る対象から外す。
+                          読者にとっては有用な機能なので、リンク自体は残す。 */}
+                      <div className="flex flex-wrap gap-2">
+                        {compareCandidates.map((c) => (
+                          <Button key={c.id} asChild variant="outline" size="sm" className="bg-transparent">
+                            <Link href={`/compare/${pairSlug(company.id, c.id)}`} rel="nofollow">
+                              vs {c.company}
+                            </Link>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {/* 広告3/3: 前後の企業を見た後、業界内比較に進む前の区切り。
+              広告1（給与の直後）・広告2（FAQの直後）とは十分に離れており、
+              本文を分断しない位置。ここまで読む読者は関心が高く可視性も見込める。 */}
+          {industryComparisons.length > 0 && (
+            <div>
+              <DynamicAdBanner />
+            </div>
+          )}
+
 
           {/* --- 貯蓄（いくら貯まるか → どうすれば貯まるか）---
               【根拠のある数字にする】「年間◯万円貯められます」と根拠なく書かない。
@@ -1257,10 +1439,16 @@ export default async function CompanyPage({ params }: Props) {
               先取り貯蓄の一般的な目安に開きがあり、実際はその間に収まるため。
               詳しい考え方は lib/savings.ts のコメントに書いている。 */}
           {savings && (
-            <section id="savings" className="space-y-5 scroll-mt-24">
-              <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
+            /*【折りたたみ】貯蓄とFAQは読む人が限られるため閉じておく。
+               <details> の中身は最初からHTMLに入っているので、検索エンジンには従来どおり読まれる。 */
+            <details id="savings" className="group scroll-mt-24 rounded border bg-card">
+              <summary className="cursor-pointer list-none px-4 py-3 md:px-5 md:py-4 [&::-webkit-details-marker]:hidden">
+              <h2 className="jp-heading inline text-lg md:text-xl font-bold text-primary leading-snug">
                 {company.company}なら年間いくら貯められる？
               </h2>
+                <span className="ml-2 text-sm text-muted-foreground transition-transform inline-block group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="space-y-5 px-4 pb-5 md:px-5">
 
               <Card className="py-0 gap-0">
                 <CardContent className="p-4 md:p-5 space-y-4">
@@ -1420,16 +1608,21 @@ export default async function CompanyPage({ params }: Props) {
                   </Card>
                 </>
               )}
-            </section>
+              </div>
+            </details>
           )}
 
 
           {/* --- よくある質問（FAQPageスキーマと同一内容・データ穴埋めで自動生成） --- */}
           {faq.length > 0 && (
-            <section id="faq" className="space-y-6 scroll-mt-24">
-              <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
-                {company.company}に関するよくある質問
-              </h2>
+            <details id="faq" className="group scroll-mt-24 rounded border bg-card">
+              <summary className="cursor-pointer list-none px-4 py-3 md:px-5 md:py-4 [&::-webkit-details-marker]:hidden">
+                <h2 className="jp-heading inline text-lg md:text-xl font-bold text-primary leading-snug">
+                  {company.company}に関するよくある質問
+                </h2>
+                <span className="ml-2 text-sm text-muted-foreground transition-transform inline-block group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="px-4 pb-5 md:px-5">
               <dl className="space-y-5">
                 {faq.map((item, i) => (
                   <div key={i} className="space-y-1.5">
@@ -1443,139 +1636,8 @@ export default async function CompanyPage({ params }: Props) {
                   </div>
                 ))}
               </dl>
-            </section>
-          )}
-
-          {/* 広告2/2: 記事本文・FAQを読み終えた後、関連企業への回遊直前（上部広告との隣接を避けるため本文がある場合のみ） */}
-          {(faq.length > 0 || company.long_description || company.strength || company.future_potential || company.salary_details) && (
-            <div>
-              <DynamicAdBanner />
-            </div>
-          )}
-
-          {/* --- ランキング前後の企業＋比較導線（給与を見た直後の自然な次クリック） --- */}
-          {(neighbors.prev || neighbors.next || compareCandidates.length > 0) && (
-            <section>
-              <Card className="py-0 gap-0">
-                <CardContent className="p-4 md:p-5 space-y-4">
-                  {neighbors.rank !== null && (neighbors.prev || neighbors.next) && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        初任給ランキング {neighbors.rank}位 / {neighbors.total}社中 — 前後の企業
-                      </p>
-                      <div className="grid grid-cols-2 gap-3">
-                        {neighbors.prev ? (
-                          <Link
-                            href={`/companies/${neighbors.prev.id}`}
-                            className="flex items-center gap-2 p-2.5 rounded-lg border bg-card hover:bg-accent transition-colors min-w-0"
-                          >
-                            <span className="text-xs text-muted-foreground flex-shrink-0">↑{neighbors.rank - 1}位</span>
-                            <span className="text-sm font-semibold truncate">{neighbors.prev.company}</span>
-                            {typeof neighbors.prev.baseMonthly === "number" && (
-                              <span className="text-xs text-muted-foreground ml-auto flex-shrink-0 hidden sm:inline">
-                                ¥{neighbors.prev.baseMonthly.toLocaleString()}
-                              </span>
-                            )}
-                          </Link>
-                        ) : <div />}
-                        {neighbors.next ? (
-                          <Link
-                            href={`/companies/${neighbors.next.id}`}
-                            className="flex items-center gap-2 p-2.5 rounded-lg border bg-card hover:bg-accent transition-colors min-w-0"
-                          >
-                            <span className="text-xs text-muted-foreground flex-shrink-0">↓{neighbors.rank + 1}位</span>
-                            <span className="text-sm font-semibold truncate">{neighbors.next.company}</span>
-                            {typeof neighbors.next.baseMonthly === "number" && (
-                              <span className="text-xs text-muted-foreground ml-auto flex-shrink-0 hidden sm:inline">
-                                ¥{neighbors.next.baseMonthly.toLocaleString()}
-                              </span>
-                            )}
-                          </Link>
-                        ) : <div />}
-                      </div>
-                    </div>
-                  )}
-                  {compareCandidates.length > 0 && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        {primaryIndustry ? `${primaryIndustry}業界の企業と比較する` : "同業界の企業と比較する"}
-                      </p>
-                      {/* 【rel="nofollow"】比較ページは robots.txt で Disallow にしたが、
-                          リンクが残っているとGooglebotはURLを「発見」し、
-                          Search Console の「検出 - インデックス未登録」に積み上がる。
-                          nofollow を付けて、そもそも辿る対象から外す。
-                          読者にとっては有用な機能なので、リンク自体は残す。 */}
-                      <div className="flex flex-wrap gap-2">
-                        {compareCandidates.map((c) => (
-                          <Button key={c.id} asChild variant="outline" size="sm" className="bg-transparent">
-                            <Link href={`/compare/${pairSlug(company.id, c.id)}`} rel="nofollow">
-                              vs {c.company}
-                            </Link>
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </section>
-          )}
-
-          {/* 広告3/3: 前後の企業を見た後、業界内比較に進む前の区切り。
-              広告1（給与の直後）・広告2（FAQの直後）とは十分に離れており、
-              本文を分断しない位置。ここまで読む読者は関心が高く可視性も見込める。 */}
-          {industryComparisons.length > 0 && (
-            <div>
-              <DynamicAdBanner />
-            </div>
-          )}
-
-
-          {/* --- 同業界の関連企業（全所属業界から統合・内部リンク強化） --- */}
-          {stats.relatedCompanies.length > 0 && (
-            <section className="space-y-6">
-              <h2 className="jp-heading text-lg md:text-xl font-bold text-primary border-b-2 border-primary/50 pb-2 leading-snug">
-                同じ業界の他の企業
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {stats.relatedCompanies.map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/companies/${c.id}`}
-                    className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent transition-colors"
-                  >
-                    <CompanyLogo
-                      logo={c.logo}
-                      domain={c.domain}
-                      company={c.company}
-                      size={40}
-                      className="w-10 h-10 rounded object-contain border bg-background flex-shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <p className="font-semibold truncate">{c.company}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {typeof c.baseMonthly === "number"
-                          ? `初任給 ¥${c.baseMonthly.toLocaleString()}/月`
-                          : typeof c.annualSalary === "number"
-                            ? `想定年収 ¥${c.annualSalary.toLocaleString()}`
-                            : c.industry.split("/")[0]}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
               </div>
-              <div className="flex flex-wrap justify-end gap-x-6 gap-y-1">
-                {stats.industryStats.map((s) => (
-                  <Link
-                    key={s.industry}
-                    href={`/industries/${encodeURIComponent(s.industry)}`}
-                    className="text-sm text-primary hover:underline"
-                  >
-                    {s.industry}業界のランキングをすべて見る →
-                  </Link>
-                ))}
-              </div>
-            </section>
+            </details>
           )}
 
           {/* --- 閲覧履歴（localStorage・回遊導線） --- */}

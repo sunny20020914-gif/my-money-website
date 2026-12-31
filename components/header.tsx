@@ -4,13 +4,16 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { MenuIcon, XIcon, ChevronDownIcon, Bookmark } from "lucide-react"
+import { MenuIcon, XIcon, ChevronDownIcon, Bookmark, Search } from "lucide-react"
+import { CompanySearch } from "@/components/company-search"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  // スマホ（とPCの狭い幅）は虫眼鏡を押したときだけ検索窓を開く
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const pathname = usePathname()
 
   const isActive = (path: string) => {
@@ -33,6 +36,14 @@ export function Header() {
             </Link>
           </div>
 
+          {/*【社名検索】就活生の多くは気になる社名を持って来る。以前はランキングを開くか
+              一覧を目で探すしかなかったため、どのページからでも社名で企業ページへ飛べるようにする。
+              ロゴとメニューの間に置く。メニューと並べても収まる幅（lg以上）でだけ常時表示し、
+              それより狭い画面では右上の虫眼鏡から開く。 */}
+          <div className="hidden lg:block lg:w-[280px] xl:w-[320px] lg:ml-8">
+            <CompanySearch />
+          </div>
+
           {/* Desktop Navigation */}
           {/*【/companies を追加した理由】
               238社への唯一の一覧ハブだが、リンクがフッターにしか無かった。
@@ -41,16 +52,8 @@ export function Header() {
               全ページのヘッダーに置けば、Googlebotがどのページから来ても
               1クリックで全社一覧に届く。
               項目が6→7に増えるため、間隔を space-x-8 から space-x-6 に詰める。 */}
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link
-              href="/"
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-foreground",
-                isActive("/") ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              ホーム
-            </Link>
+          <nav className="hidden md:flex items-center space-x-6 ml-auto mr-2">
+            {/*「ホーム」は外した（ロゴで戻れる）。検索窓を置く幅を確保するため */}
             <Link
               href="/ranking"
               className={cn(
@@ -78,15 +81,7 @@ export function Header() {
             >
               業界別分析
             </Link>
-            <Link
-              href="/featured"
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-foreground",
-                isActive("/featured") ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              注目企業
-            </Link>
+            {/*「注目企業」は外した（出典が不明な情報のため、ページごと非公開にした） */}
             <Link
               href="/articles"
               className={cn(
@@ -143,7 +138,20 @@ export function Header() {
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden h-11 w-11"
+              aria-label={isSearchOpen ? "検索を閉じる" : "企業名で検索"}
+              aria-expanded={isSearchOpen}
+              onClick={() => {
+                setIsSearchOpen((v) => !v)
+                setIsMenuOpen(false)
+              }}
+            >
+              <Search className="h-5 w-5" />
+            </Button>
             <ThemeToggle />
             {/* 【押しやすさ】size="sm" のままだと36×32pxで、指で押すには小さかった。
                 押せる範囲を44×44px（スマホで推奨される最小サイズ）に広げる。アイコンの大きさは同じ。 */}
@@ -153,20 +161,17 @@ export function Header() {
           </div>
         </div>
 
+        {/* 虫眼鏡で開く検索窓（画面幅いっぱい） */}
+        {isSearchOpen && (
+          <div className="lg:hidden pb-3">
+            <CompanySearch autoFocus onNavigate={() => setIsSearchOpen(false)} />
+          </div>
+        )}
+
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border/20">
             <nav className="flex flex-col space-y-4">
-              <Link
-                href="/"
-                className={cn(
-                  "text-sm font-medium transition-colors hover:text-foreground",
-                  isActive("/") ? "text-foreground" : "text-muted-foreground",
-                )}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                ホーム
-              </Link>
               <Link
                 href="/ranking"
                 className={cn(
@@ -197,17 +202,7 @@ export function Header() {
               >
                 業界別分析
               </Link>
-              <Link
-                  href="/featured"
-                  className={cn(
-                    "text-sm font-medium transition-colors hover:text-foreground",
-                    isActive("/featured") ? "text-foreground" : "text-muted-foreground",
-                  )}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  注目企業
-                </Link>
-                <Link
+<Link
                 href="/articles"
                 className={cn(
                   "text-sm font-medium transition-colors hover:text-foreground",

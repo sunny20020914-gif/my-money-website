@@ -11,7 +11,8 @@ import { Footer } from "@/components/footer"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { ArrowRight, Building2, TrendingUp, Trophy } from "lucide-react"
+import { ComparisonBars } from "@/components/comparison-bars"
+import { ArrowRight, TrendingUp, Trophy } from "lucide-react"
 import { AdBanner } from "@/components/ad-banner"
 
 export const revalidate = REVALIDATE_STABLE
@@ -32,7 +33,6 @@ export default async function IndustriesPage() {
   const overall = buildOverallStats(allCompanies, analyses)
   const ranked = rankableIndustries(analyses)
   const summary = buildHubSummary(analyses, overall, FISCAL_YEAR)
-  const maxAvg = ranked[0]?.avgMonthly ?? 0
 
   // 業界ハブ用FAQ（データ由来・下部のJSON-LDと同一内容）
   const hubFaq: { question: string; answer: string }[] = []
@@ -106,10 +106,6 @@ export default async function IndustriesPage() {
 
             {/* ヘッダー */}
             <div className="mb-8 text-center">
-              <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-                <Building2 className="w-4 h-4 mr-2" />
-                {FISCAL_YEAR}年最新データ・自動集計
-              </div>
               {/*【Safariでの折り返し対策】
                   以前は見出し全体を1つのテキストにしていたため、Safariでは
                   「業界別 初任給ラン／キング・分析 2026」のように
@@ -127,12 +123,11 @@ export default async function IndustriesPage() {
                 <wbr />
                 <span className="jp-nobreak">・分析 {FISCAL_YEAR}</span>
               </h1>
-              {/* 【AI SEO】答えを先に書く自己完結型サマリー */}
-              {summary && (
-                <p className="text-sm md:text-base text-muted-foreground max-w-3xl mx-auto leading-relaxed text-left sm:text-center">
-                  {summary}
-                </p>
-              )}
+              {/*【冒頭は1行だけ】以前はここに長い要約文を置いていたが、
+                  表を見る前に文章を読ませる形になっていた。要約文は消さずに下の横棒の後ろへ移した。 */}
+              <p className="text-sm md:text-base text-muted-foreground">
+                {overall.industryCount}業界・{overall.withMonthly}社の平均初任給を比較
+              </p>
             </div>
 
             {/* 全体サマリー指標 */}
@@ -166,52 +161,27 @@ export default async function IndustriesPage() {
                   <TrendingUp className="w-5 h-5 text-primary" />
                   業界別 平均初任給ランキング
                 </h2>
-                <div className="rounded-xl border bg-card divide-y">
-                  {ranked.map((a, i) => {
-                    // ratio は実際の比率（ラベル表示用）。barWidth は細くなりすぎて
-                    // 棒に見えなくなるのを防ぐため下限8%を設けた描画専用の値。
-                    // 両者を分けないと「1位比 8%」のような実測と異なる表示になってしまう。
-                    const ratio = maxAvg > 0 ? Math.round(((a.avgMonthly as number) / maxAvg) * 100) : 0
-                    const barWidth = Math.max(8, ratio)
-                    return (
-                      <Link
-                        key={a.industry}
-                        href={`/industries/${encodeURIComponent(a.industry)}`}
-                        className="flex items-center gap-3 p-3 md:px-4 hover:bg-muted/50 transition-colors group"
-                      >
-                        <span className="w-6 text-sm font-bold text-muted-foreground shrink-0 text-center">{i + 1}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-baseline justify-between gap-2 mb-1">
-                            <span className="text-sm md:text-base font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                              {a.industry}
-                              <span className="ml-2 text-xs font-normal text-muted-foreground">{a.count}社</span>
-                            </span>
-                            <span className="text-sm md:text-base font-bold text-primary shrink-0">
-                              ¥{(a.avgMonthly as number).toLocaleString()}
-                            </span>
-                          </div>
-                          {/* 【意図】平均初任給の相対比較を示す棒グラフ。
-                              以前は全幅のグレーのトラックを敷いていたためスクロールバーに見えていた。
-                              トラックを外し「伸びている棒」だけにすることで、グラフだと直感的に伝わる。 */}
-                          <div className="flex items-center gap-2">
-                            <div
-                              className="h-1.5 rounded-sm bg-primary/70 group-hover:bg-primary transition-colors"
-                              style={{ width: `${barWidth}%` }}
-                            />
-                            <span className="text-[11px] text-muted-foreground shrink-0 tabular">
-                              1位比 {ratio}%
-                            </span>
-                          </div>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </Link>
-                    )
-                  })}
+                {/*【「1位比 90%」を横棒に】比率の数字より、0円から描いた棒を並べたほうが
+                    業界ごとの差が感覚で分かる。掲載5社未満の業界は1社で平均が大きく動くため「参考値」と付ける。 */}
+                <div className="rounded-xl border bg-card p-4 md:p-5">
+                  <ComparisonBars
+                    rows={ranked.map((a) => ({
+                      label: a.industry,
+                      value: a.avgMonthly as number,
+                      href: `/industries/${encodeURIComponent(a.industry)}`,
+                      meta: `${a.count}社`,
+                      reference: a.count < 5,
+                    }))}
+                  />
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  ※棒の長さは、平均初任給が最も高い業界を100%としたときの相対比を表します。
-                  各業界に掲載されている企業の初任給（月額）の平均値で、数値は{FISCAL_YEAR}年度・当サイト調べ。
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                  ※棒は0円から描いています。各業界に掲載されている企業の初任給（月額）の平均値で、数値は{FISCAL_YEAR}年度・当サイト調べ。
+                  「参考値」は掲載5社未満の業界です。
                 </p>
+                {/* 冒頭から移した要約文（AI検索に引用されやすい自己完結型の要約） */}
+                {summary && (
+                  <p className="mt-4 text-sm md:text-base text-muted-foreground leading-relaxed">{summary}</p>
+                )}
               </section>
             )}
 
@@ -234,7 +204,12 @@ export default async function IndustriesPage() {
                       <CardContent className="p-5">
                         <div className="flex items-start justify-between mb-3">
                           <h3 className="text-lg font-bold text-foreground leading-tight">{a.industry}</h3>
-                          <span className="text-xs text-muted-foreground shrink-0 ml-2 mt-0.5">{a.count}社</span>
+                          <span className="text-xs text-muted-foreground shrink-0 ml-2 mt-0.5">
+                            {a.count}社
+                            {a.count < 5 && (
+                              <span className="ml-1 rounded border px-1 py-px text-[11px]">参考値</span>
+                            )}
+                          </span>
                         </div>
 
                         {a.avgMonthly !== null && (

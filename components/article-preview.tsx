@@ -14,13 +14,13 @@ export async function ArticlePreview() {
     <section className="pt-12 pb-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-accent/10 text-accent text-sm font-medium mb-4">
+          <div className="inline-flex items-center px-4 py-2 rounded-full bg-accent/10 text-primary text-sm font-medium mb-4">
             <BookOpen className="w-4 h-4 mr-2" />
             就活情報
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-balance mb-4 text-primary">就活に役立つ記事</h2>
           <p className="text-lg text-muted-foreground text-balance max-w-2xl mx-auto">
-            就活のプロが実践的なアドバイスと最新の就活情報をお届けします。
+            初任給の読み方や企業選びの考え方を、データをもとに解説しています。
           </p>
         </div>
 
@@ -42,10 +42,13 @@ export async function ArticlePreview() {
                     {article.category}
                   </Badge>
                   <div className="flex items-center text-xs text-muted-foreground gap-3">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {new Date(article.publishedAt).toLocaleDateString("ja-JP")}
-                    </div>
+                    {/* 公開日がスプシに無い記事は日付を出さない（null を Date にすると 1970/1/1 になる） */}
+                    {article.publishedAt && (
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {new Date(article.publishedAt).toLocaleDateString("ja-JP")}
+                      </div>
+                    )}
                     <div className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {article.readTime}分

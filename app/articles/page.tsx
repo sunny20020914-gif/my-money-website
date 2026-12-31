@@ -35,7 +35,7 @@ export default async function ArticlesPage() {
           <div className="text-center mb-12">
             <h1 className="text-3xl md:text-4xl font-bold text-balance mb-4 text-primary">記事一覧</h1>
             <p className="text-lg text-muted-foreground text-balance max-w-2xl mx-auto">
-              就活のプロが実践的なアドバイスと最新の就活情報をお届けします。
+              初任給の読み方や企業選びの考え方を、データをもとに解説しています。
             </p>
           </div>
 

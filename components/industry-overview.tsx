@@ -86,7 +86,7 @@ export function IndustryOverview() {
                     <div
                       className={`text-sm font-medium flex items-center gap-1 ${
                         industry.change > 0
-                          ? "text-accent"
+                          ? "text-primary"
                           : industry.change < 0
                             ? "text-destructive"
                             : "text-muted-foreground"

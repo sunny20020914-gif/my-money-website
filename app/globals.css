@@ -4,82 +4,60 @@
 
 @layer base {
   :root {
-    /* 🌟 目に優しい極上のオフホワイトトーンにチューニング */
-    --background: 0.985 0.008 70;      /* #fdfaf6に近い、優しく洗練された背景色 */
-    --foreground: 0.15 0.015 240;      /* 文字のコントラストを少し高めて視認性UP */
-    --card: 0.995 0.003 70;            /* カード背景：土台よりほんの少し明るくして立体感を */
-    --card-foreground: 0.15 0.015 240;
-    --popover: 0.995 0.003 70;
-    --popover-foreground: 0.15 0.015 240;
-    
-    /* 高彩度のシアンブルー(0.68 0.2 235)は生成ツールの既定色に見えやすかったため、
-       青の色相はそのままに彩度と明度を絞り、実務系サイトの落ち着いたブルーへ */
+    /* 【白基調に変更】以前はクリーム色(#fdfaf6)の背景にほぼ同色のカードを重ねていた。
+       背景とカードの差が小さく全体がぼやけて見えたため、白に揃えて数字とロゴを際立たせる。
+       背景とカードが同じ白なので、区切りは影ではなく枠線(--border)で作る。
+         背景・カード #FFFFFF / 補足欄・タグ #F5F7F9 / 文字 #1A1D21
+         補助の文字 #5C6670 / 枠・区切り線 #DDE1E5 / 青は従来のまま */
+    --background: 1 0 0;
+    --foreground: 0.229 0.009 255.6;
+    --card: 1 0 0;
+    --card-foreground: 0.229 0.009 255.6;
+    --popover: 1 0 0;
+    --popover-foreground: 0.229 0.009 255.6;
     --primary: 0.55 0.13 235;
     --primary-foreground: 0.99 0.005 240;
-    --secondary: 0.95 0.008 70;
-    --secondary-foreground: 0.3 0.02 240;
-    
-    /* 🌟 説明文などの文字色（muted）も背景に負けないよう少しだけ濃く調整 */
-    --muted: 0.95 0.008 70;
-    --muted-foreground: 0.4 0.015 240; /* 薄すぎて読みにくかった文字をくっきり */
-    
-    --accent: 0.52 0.1 190; /* 強調用の青緑も、文字として読める濃さまで彩度を落とす */
-    --accent-foreground: 0.12 0.02 240;
+    --secondary: 0.975 0.003 247.9;
+    --secondary-foreground: 0.229 0.009 255.6;
+    --muted: 0.975 0.003 247.9;
+    --muted-foreground: 0.505 0.020 248.2;
+    /* accent はホバー時の背景として使われている（hover:bg-accent）。補足欄と同じ薄い灰色にする */
+    --accent: 0.975 0.003 247.9;
+    --accent-foreground: 0.229 0.009 255.6;
     --destructive: 0.577 0.245 27.325;
     --destructive-foreground: 0.985 0.01 240;
-    
-    /* 🌟 境界線も背景のトーンに合わせて馴染むように微調整 */
-    --border: 0.92 0.01 70;
-    --input: 0.92 0.01 70;
-    
+    --border: 0.908 0.007 247.9;
+    --input: 0.908 0.007 247.9;
     --ring: 0.55 0.13 235;
-    /* 角丸は控えめに。大きい角丸は生成ツールのモック感につながるため一段絞る
-       （要素のサイズ・レイアウトは変わらない） */
-    --radius: 0.5rem;
-
-    /* 【質感レイヤー】色は変えず、影と動きの質だけを定義する。
-       影は「黒を薄く重ねる」のではなく背景のトーン(70)に寄せた色で作ると、
-       オフホワイト背景に濁らず馴染む。 */
-    --shadow-color: 30 25% 55%;
-    --shadow-card: 0 1px 2px -1px hsl(var(--shadow-color) / 0.10),
-                   0 2px 6px -2px hsl(var(--shadow-color) / 0.08);
-    --shadow-card-hover: 0 2px 4px -2px hsl(var(--shadow-color) / 0.12),
-                         0 8px 20px -6px hsl(var(--shadow-color) / 0.16);
-    /* 少しだけ跳ねる曲線。ホバーが機械的にならず「触れた感」が出る */
+    /* 角丸はカード・ボタン・入力欄とも4px（tailwind.config で rounded-sm〜3xl を全てこの値にしている） */
+    --radius: 4px;
     --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
   .dark {
-    /* Dark Mode - 既存のダークトーンのカラーシステムを維持 */
-    --background: 0.12 0.02 240;
-    --foreground: 0.92 0.01 240;
-    --card: 0.15 0.02 240;
-    --card-foreground: 0.88 0.01 240;
-    --popover: 0.15 0.02 240;
-    --popover-foreground: 0.88 0.01 240;
-    --primary: 0.68 0.12 235; /* ライト側と同じ色相・暗背景向けに明るめ */
-    --primary-foreground: 0.98 0.01 240;
-    --secondary: 0.25 0.03 240;
-    --secondary-foreground: 0.85 0.01 240;
-    --muted: 0.22 0.02 240;
-    --muted-foreground: 0.65 0.01 240;
-    --accent: 0.62 0.12 235;
-    --accent-foreground: 0.99 0.005 240;
+    /* ダークモード。明るい側と同じ役割分担で、暗い灰色の段差で面を分ける。
+         背景 #121417 / カード #181B1F / 補足欄 #20242A / 文字 #E8EBEE
+         補助の文字 #9AA4AE / 枠・区切り線 #2E343B / 青は暗い背景でも読める明るさ */
+    --background: 0.190 0.007 258.4;
+    --foreground: 0.939 0.005 247.9;
+    --card: 0.221 0.009 255.6;
+    --card-foreground: 0.939 0.005 247.9;
+    --popover: 0.221 0.009 255.6;
+    --popover-foreground: 0.939 0.005 247.9;
+    --primary: 0.72 0.11 235;
+    --primary-foreground: 0.17 0.01 250;
+    --secondary: 0.259 0.013 258.4;
+    --secondary-foreground: 0.939 0.005 247.9;
+    --muted: 0.259 0.013 258.4;
+    --muted-foreground: 0.714 0.018 248.1;
+    --accent: 0.259 0.013 258.4;
+    --accent-foreground: 0.939 0.005 247.9;
     --destructive: 0.577 0.245 27.325;
     --destructive-foreground: 0.985 0.01 240;
-    --border: 0.28 0.02 240;
-    --input: 0.28 0.02 240;
-    --ring: 0.68 0.12 235;
-    --radius: 0.5rem;
-
-    /* ダークモードでは影が見えにくいため、より濃い黒で落とす。
-       加えてカード上端のハイライト(after)で立体感を補う。 */
-    --shadow-color: 240 40% 4%;
-    --shadow-card: 0 1px 2px -1px hsl(var(--shadow-color) / 0.5),
-                   0 2px 6px -2px hsl(var(--shadow-color) / 0.4);
-    --shadow-card-hover: 0 2px 4px -2px hsl(var(--shadow-color) / 0.6),
-                         0 8px 20px -6px hsl(var(--shadow-color) / 0.55);
-    --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --border: 0.322 0.015 252.3;
+    --input: 0.322 0.015 252.3;
+    --ring: 0.72 0.11 235;
+    --radius: 4px;
   }
 
   * {
@@ -350,20 +328,15 @@
      影と transform のみを扱い、寸法（padding・サイズ）には触れない。
      translateY(-2px) は要素の占有領域を変えないため、行の高さもずれない。
      ------------------------------------------------------------------ */
+  /* 【影をやめて枠線で区切る】背景とカードが同じ白になったため、影で浮かせるのをやめた。
+     hover:shadow-* を持つ既存カードもあるため !important で打ち消す。
+     ホバー時は枠線の色だけを青寄りに変え、押せることを伝える。 */
   [data-slot="card"] {
-    box-shadow: var(--shadow-card);
-    transition:
-      box-shadow 220ms var(--ease-out-soft),
-      transform 220ms var(--ease-out-soft),
-      border-color 220ms var(--ease-out-soft);
+    box-shadow: none !important;
+    transition: border-color 160ms var(--ease-out-soft);
   }
-
-  /* 既存クラスで hover:shadow-* を持つカードもあるため、
-     ホバー時の見え方をここで統一する */
   [data-slot="card"]:hover {
-    box-shadow: var(--shadow-card-hover);
-    transform: translateY(-2px);
-    border-color: oklch(var(--border) / 0.7);
+    border-color: oklch(var(--primary) / 0.45);
   }
 
   /* ------------------------------------------------------------------

@@ -170,6 +170,16 @@ export function buildLeadSummary(
   return parts.join("")
 }
 
+/**
+ * 業界名を「◯◯業界」の形にする。
+ * 「上場」は業界ではなく区分なので「上場業界」とは書かず「上場企業」にする。
+ */
+export function industryLabel(industry: string): string {
+  const name = industry.trim()
+  if (name === "上場") return "上場企業"
+  return `${name}業界`
+}
+
 /** 順位バッジ1つ分。ラベルと「◯位 / ◯社」を分けて持つ */
 export interface RankBadge {
   label: string
@@ -224,7 +234,7 @@ export function buildFaq(
     let answer = `${company.company}の初任給は月額${yen(monthly)}です（${fiscalYear}年度・当サイト調べ）。`
     if (ranked.length > 0) {
       const rankTexts = ranked.map(
-        (s) => `${s.industry}業界${s.totalInIndustry}社中${s.rankInIndustry}位`,
+        (s) => `${industryLabel(s.industry)}${s.totalInIndustry}社中${s.rankInIndustry}位`,
       )
       answer += `${rankTexts.join("、")}の水準です。`
     }
@@ -263,7 +273,7 @@ export function buildFaq(
           : diff > 0
             ? `${yen(diff)}高い水準`
             : `${yen(Math.abs(diff))}低い水準`
-      return `${s.industry}業界（掲載${s.totalInIndustry}社）の平均初任給は月額${yen(s.industryAvgMonthly as number)}で、平均より${diffText}`
+      return `${industryLabel(s.industry)}（掲載${s.totalInIndustry}社）の平均初任給は月額${yen(s.industryAvgMonthly as number)}で、平均より${diffText}`
     })
     faq.push({
       question: `${company.company}の初任給は業界平均と比べて高いですか？`,

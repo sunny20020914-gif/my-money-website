@@ -1,18 +1,4 @@
 import Link from "next/link"
-import {
-  TrophyIcon,
-  CoinsIcon,
-  Building2Icon,
-  LayersIcon,
-  SlidersHorizontalIcon,
-  CalculatorIcon,
-  BookOpenIcon,
-  GraduationCapIcon,
-  TrendingUpIcon,
-  WalletIcon,
-  ScaleIcon,
-  PiggyBankIcon,
-} from "lucide-react"
 import { FISCAL_YEAR, TARGET_GRADS } from "@/lib/config"
 import { MARKET_BENCHMARK } from "@/lib/market-benchmark"
 import { LISTED_COMPANY_NOTE } from "@/lib/financials"
@@ -34,160 +20,66 @@ import { LISTED_COMPANY_NOTE } from "@/lib/financials"
  *    （フッターにもリンクはあるが、本文中のリンクの方が強く評価される）
  */
 
-const ENTRIES = [
+/**
+ * 【カードをやめて3列のリンク集に】
+ * 以前は15枚のカード（アイコン＋説明文）を並べていたが、行き先を選ぶ場所としては
+ * 一覧性が低く、画面を何度もスクロールさせていた。
+ * 「ランキング」「手取り・貯金」「企業を探す」の3つに分け、文字のリンクだけを並べる。
+ * リンク自体はすべて残しているので、トップから各ページへのクロール導線は変わらない。
+ */
+const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
   {
-    href: "/ranking",
-    icon: TrophyIcon,
-    title: "初任給ランキング",
-    desc: "月額の初任給が高い順。額面と手取りの目安を並べて比較できます。",
+    title: "ランキング",
+    links: [
+      { href: "/ranking", label: "初任給" },
+      { href: "/ranking/annual", label: "想定年収" },
+      { href: "/ranking/average", label: "平均年収" },
+      { href: "/ranking/growth", label: "伸び率" },
+      { href: "/ranking/balanced", label: "初任給×平均年収" },
+    ],
   },
   {
-    href: "/ranking/annual",
-    icon: CoinsIcon,
-    title: "想定年収ランキング",
-    desc: "賞与を含めた年収ベース。初任給とは順位が大きく入れ替わります。",
+    title: "手取り・貯金",
+    links: [
+      { href: "/simulator", label: "手取りシミュレーター" },
+      { href: "/take-home", label: "手取り早見表" },
+      { href: "/take-home/annual", label: "年収別の手取り" },
+      { href: "/savings", label: "貯金の目安" },
+    ],
   },
   {
-    // 【並び順】GA4の実測で、シミュレーターは滞在93秒（全ページ中で最長クラス）、
-    // 表示回数も前期比+84%と最も伸びている。手取り早見表を含む手取り系全体も+66%。
-    // それまで13枚中12番目・10番目に置いていたが、需要のある入口を
-    // 下に沈めておく理由がないため、主要ランキングの直後に繰り上げた。
-    // 2つは用途が連続する（まず概算を見る→自分の条件で計算する）ので隣に並べる。
-    href: "/simulator",
-    icon: SlidersHorizontalIcon,
-    title: "手取りシミュレーター",
-    desc: "扶養人数など条件を変えて、自分に合わせた手取りを計算。",
-  },
-  {
-    href: "/take-home",
-    icon: CalculatorIcon,
-    title: "手取り早見表",
-    desc: "額面20万〜60万円の手取りを1万円刻みで一覧。内訳も確認できます。",
-  },
-  {
-    href: "/industries",
-    icon: LayersIcon,
-    title: "業界別に見る",
-    desc: "業界ごとの初任給・平均年収・伸び率・収益力をまとめて比較できます。",
-  },
-  {
-    href: "/ranking/balanced",
-    icon: ScaleIcon,
-    title: "初任給×平均年収",
-    desc: "入社時も入社後も高い企業。両方が高い会社は実は多くありません。",
-  },
-  {
-    href: "/ranking/growth",
-    icon: TrendingUpIcon,
-    title: "賃金の伸び率ランキング",
-    desc: "初任給から平均年収まで何倍に伸びるか。初任給だけでは見えない指標。",
-  },
-  {
-    href: "/ranking/average",
-    icon: WalletIcon,
-    title: "平均年収ランキング",
-    desc: "有価証券報告書に基づく全社員の平均年収。口コミではない実額。",
-  },
-  {
-    href: "/companies",
-    icon: Building2Icon,
-    title: "掲載企業一覧",
-    desc: "社名から直接探す。各社の初任給・平均年収・業績をまとめています。",
-  },
-  {
-    href: "/lists",
-    icon: SlidersHorizontalIcon,
-    title: "条件で絞り込む",
-    desc: "月30万円以上、平均年収1,000万円超など、条件別のまとめ。",
-  },
-  {
-    href: "/savings",
-    icon: PiggyBankIcon,
-    title: "貯金の目安",
-    desc: "手取り別に毎月いくら貯めるのが現実的か。20代の実態データつき。",
-  },
-  {
-    href: "/take-home/annual",
-    icon: CoinsIcon,
-    title: "年収別の手取り",
-    desc: "年収300万〜1,500万円の手取りを一覧。社会保険料と税金の内訳つき。",
-  },
-  {
-    href: "/articles",
-    icon: BookOpenIcon,
-    title: "就活記事",
-    desc: "初任給の読み解き方や企業選びの考え方を解説しています。",
+    title: "企業を探す",
+    links: [
+      { href: "/companies", label: "企業一覧" },
+      { href: "/industries", label: "業界別" },
+      { href: "/lists", label: "条件別" },
+      ...TARGET_GRADS.map((g) => ({ href: `/grad/${g}`, label: `${String(g).padStart(2, "0")}卒向けまとめ` })),
+    ],
   },
 ]
 
 export function SiteGuide() {
   return (
-    <section className="py-12 md:py-16 border-t">
+    <section className="py-10 md:py-14 border-t">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-6 md:mb-8">
-            <h2 className="text-xl md:text-3xl font-bold mb-3">目的から探す</h2>
-            <p className="text-[15px] md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              知りたいことに合わせて入口を分けています。初任給の順位を見たいのか、
-              入社後の年収まで知りたいのか、特定の企業を調べたいのかで選んでください。
-            </p>
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-xl md:text-2xl font-bold mb-5 md:mb-6">目的から探す</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8">
+            {GROUPS.map((g) => (
+              <div key={g.title}>
+                <h3 className="text-sm font-bold text-foreground pb-2 mb-1 border-b">{g.title}</h3>
+                <ul>
+                  {g.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="block py-1.5 text-[15px] text-primary hover:underline">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-
-          {/* 【カードを小さくした理由】
-              15枚あるため、1枚が大きいとこのセクションだけで画面を何度も
-              スクロールすることになる。ここは「読ませる場所」ではなく
-              「行き先を選ぶ場所」なので、一覧性を最優先する。
-
-              ・スマホを2列にする（1列だと15回スクロールが必要だった）
-              ・説明文はスマホでは隠す（md以上でのみ表示）
-                2列の幅では説明文が3〜4行に折り返り、かえって読みにくい。
-                行き先の判断はタイトルとアイコンで足りる。
-                文章自体はPCでは従来どおり表示されるため、
-                ページから消えるわけではない。 */}
-          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3">
-            {ENTRIES.map(({ href, icon: Icon, title, desc }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="group flex h-full flex-col gap-1.5 rounded-xl border bg-card p-3 md:p-4 transition-colors hover:bg-accent"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="font-bold text-foreground text-[13px] md:text-[15px] leading-snug">
-                      {title}
-                    </span>
-                  </span>
-                  <span className="hidden md:block text-[13px] text-muted-foreground leading-relaxed">
-                    {desc}
-                  </span>
-                </Link>
-              </li>
-            ))}
-
-            {/* 卒年別ページ。「27卒 初任給」のようなクエリの受け皿への導線 */}
-            {TARGET_GRADS.map((g) => (
-              <li key={g}>
-                <Link
-                  href={`/grad/${g}`}
-                  className="group flex h-full flex-col gap-1.5 rounded-xl border bg-card p-3 md:p-4 transition-colors hover:bg-accent"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                      <GraduationCapIcon className="h-4 w-4" />
-                    </span>
-                    <span className="font-bold text-foreground text-[13px] md:text-[15px] leading-snug">
-                      {String(g).padStart(2, "0")}卒向けまとめ
-                    </span>
-                  </span>
-                  <span className="hidden md:block text-[13px] text-muted-foreground leading-relaxed">
-                    20{g}年卒の就職活動に向けた、初任給データと企業選びの要点。
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>
@@ -205,7 +97,7 @@ export function SiteGuide() {
  */
 export function DataPolicy() {
   return (
-    <section className="py-14 md:py-20 bg-card/30 border-t">
+    <section id="data-policy" className="py-14 md:py-20 border-t scroll-mt-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-xl md:text-3xl font-bold mb-6 text-center">

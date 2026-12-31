@@ -46,7 +46,7 @@ export default async function sitemap({
       { route: '/ranking/annual', priority: 0.9, freq: 'daily' },
       { route: '/companies', priority: 0.9, freq: 'weekly' },
       { route: '/industries', priority: 0.9, freq: 'weekly' },
-      { route: '/featured', priority: 0.8, freq: 'weekly' },
+      // /featured は非公開にしたため載せない（next.config.mjs でトップへ転送している）
       { route: '/articles', priority: 0.95, freq: 'daily' },
       { route: '/lists', priority: 0.85, freq: 'weekly' },
       { route: '/simulator', priority: 0.8, freq: 'monthly' },

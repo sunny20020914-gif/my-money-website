@@ -1,0 +1,443 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 🌟 目に優しい極上のオフホワイトトーンにチューニング */
+    --background: 0.985 0.008 70;      /* #fdfaf6に近い、優しく洗練された背景色 */
+    --foreground: 0.15 0.015 240;      /* 文字のコントラストを少し高めて視認性UP */
+    --card: 0.995 0.003 70;            /* カード背景：土台よりほんの少し明るくして立体感を */
+    --card-foreground: 0.15 0.015 240;
+    --popover: 0.995 0.003 70;
+    --popover-foreground: 0.15 0.015 240;
+    
+    /* 高彩度のシアンブルー(0.68 0.2 235)は生成ツールの既定色に見えやすかったため、
+       青の色相はそのままに彩度と明度を絞り、実務系サイトの落ち着いたブルーへ */
+    --primary: 0.55 0.13 235;
+    --primary-foreground: 0.99 0.005 240;
+    --secondary: 0.95 0.008 70;
+    --secondary-foreground: 0.3 0.02 240;
+    
+    /* 🌟 説明文などの文字色（muted）も背景に負けないよう少しだけ濃く調整 */
+    --muted: 0.95 0.008 70;
+    --muted-foreground: 0.4 0.015 240; /* 薄すぎて読みにくかった文字をくっきり */
+    
+    --accent: 0.52 0.1 190; /* 強調用の青緑も、文字として読める濃さまで彩度を落とす */
+    --accent-foreground: 0.12 0.02 240;
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0.01 240;
+    
+    /* 🌟 境界線も背景のトーンに合わせて馴染むように微調整 */
+    --border: 0.92 0.01 70;
+    --input: 0.92 0.01 70;
+    
+    --ring: 0.55 0.13 235;
+    /* 角丸は控えめに。大きい角丸は生成ツールのモック感につながるため一段絞る
+       （要素のサイズ・レイアウトは変わらない） */
+    --radius: 0.5rem;
+
+    /* 【質感レイヤー】色は変えず、影と動きの質だけを定義する。
+       影は「黒を薄く重ねる」のではなく背景のトーン(70)に寄せた色で作ると、
+       オフホワイト背景に濁らず馴染む。 */
+    --shadow-color: 30 25% 55%;
+    --shadow-card: 0 1px 2px -1px hsl(var(--shadow-color) / 0.10),
+                   0 2px 6px -2px hsl(var(--shadow-color) / 0.08);
+    --shadow-card-hover: 0 2px 4px -2px hsl(var(--shadow-color) / 0.12),
+                         0 8px 20px -6px hsl(var(--shadow-color) / 0.16);
+    /* 少しだけ跳ねる曲線。ホバーが機械的にならず「触れた感」が出る */
+    --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .dark {
+    /* Dark Mode - 既存のダークトーンのカラーシステムを維持 */
+    --background: 0.12 0.02 240;
+    --foreground: 0.92 0.01 240;
+    --card: 0.15 0.02 240;
+    --card-foreground: 0.88 0.01 240;
+    --popover: 0.15 0.02 240;
+    --popover-foreground: 0.88 0.01 240;
+    --primary: 0.68 0.12 235; /* ライト側と同じ色相・暗背景向けに明るめ */
+    --primary-foreground: 0.98 0.01 240;
+    --secondary: 0.25 0.03 240;
+    --secondary-foreground: 0.85 0.01 240;
+    --muted: 0.22 0.02 240;
+    --muted-foreground: 0.65 0.01 240;
+    --accent: 0.62 0.12 235;
+    --accent-foreground: 0.99 0.005 240;
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0.01 240;
+    --border: 0.28 0.02 240;
+    --input: 0.28 0.02 240;
+    --ring: 0.68 0.12 235;
+    --radius: 0.5rem;
+
+    /* ダークモードでは影が見えにくいため、より濃い黒で落とす。
+       加えてカード上端のハイライト(after)で立体感を補う。 */
+    --shadow-color: 240 40% 4%;
+    --shadow-card: 0 1px 2px -1px hsl(var(--shadow-color) / 0.5),
+                   0 2px 6px -2px hsl(var(--shadow-color) / 0.4);
+    --shadow-card-hover: 0 2px 4px -2px hsl(var(--shadow-color) / 0.6),
+                         0 8px 20px -6px hsl(var(--shadow-color) / 0.55);
+    --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  * {
+    @apply border-border;
+    /* 和文フォントを明示する。以前は欧文システムフォントだけの指定で、日本語の字形が
+       環境まかせのフォールバックになり「未調整のモックアップ」の印象につながっていた。
+       macOS/iOSはヒラギノ、Windowsは游ゴシック（無ければメイリオ）、
+       AndroidはNoto Sans JPへ確実に着地させる。 */
+    /* 【英字・数字も同じフォントにする】以前は先頭に -apple-system / "Segoe UI" があり、
+       Windowsでは英字と数字だけSegoe UI、日本語だけ游ゴシックという混在になっていた。
+       和文フォントは英数字の字形も持っているので、欧文専用フォントを外して和文を先頭に置く。 */
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  }
+
+  /* ------------------------------------------------------------------
+     【質感の底上げ】ここから下は「見え方」だけを変える指定。
+     padding / font-size / width / height など寸法に関わる指定は一切書かない。
+     そのためランキングカード等のレイアウトとサイズは完全に維持される。
+     ------------------------------------------------------------------ */
+
+  body {
+    /* 文字の輪郭を滑らかにする。日本語の細い線が潰れず、密度感が上がって見える。
+       アンチエイリアスは字送り幅（advance width）を変えないため、
+       改行位置もカードの高さも一切変化しない。
+       ※ letter-spacing や text-rendering:optimizeLegibility は文字幅が変わり、
+         折り返し位置がずれてカード高さが変動する恐れがあるため意図的に使わない。 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 数字は等幅にすると、ランキングの金額が縦に揃って一気に「データサイト」らしくなる。
+     文字幅が変わらない tabular-nums のみを使うため、レイアウトはずれない */
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ------------------------------------------------------------------
+     【日本語の改行を自然にする】
+     日本語はカナの途中でも改行できてしまうため、放置すると
+     「初任給ランキ / ング 2026」のように単語が割れて不自然になる。
+
+     ・word-break: auto-phrase … 文節（意味の切れ目）で改行する。
+       上の例なら「初任給 / ランキング 2026」と割れるようになる。
+       Chrome系のみ対応だが、非対応ブラウザは無視するだけなので安全。
+     ・text-wrap: balance … 複数行になったとき各行の長さを均等に分配し、
+       最終行に1〜2文字だけ残る不格好な折り返しを防ぐ。
+     見出しは短いので balance の処理コストも問題にならない。
+     ------------------------------------------------------------------ */
+  h1, h2, h3, h4 {
+    word-break: auto-phrase;
+    text-wrap: balance;
+    /* 見出しにだけ和文の字詰め（palt）とわずかな字間を効かせ、組版された印象にする。
+       字送り（文字幅）が変わる指定のため、折り返し位置が動いて困る本文には使わないこと */
+    font-feature-settings: "palt" 1;
+    letter-spacing: 0.02em;
+  }
+
+  /* 【短い表示テキスト用】見出し直下のリード文やキャッチコピーなど、
+     数行で収まる短文にだけ付けるクラス。
+
+     【重要・スマホでは何も指定しない】
+     text-wrap: balance は行の長さを均等に揃えようとするため、
+     幅の狭い画面では1行に入る文字数が本来より減り、
+     右側が大きく空いた不自然な折り返しになる。
+     （「有価証券報告書に基づく、管理職を／含む全社員の平均年間給与」のように
+       まだ入る余地があるのに改行されてしまう）
+     スマホは端まで詰めて折り返す標準の挙動が最も読みやすいので、
+     整形はタブレット幅以上でのみ有効にする。
+
+     ・auto-phrase … 文節で改行する（単語途中での分断を防ぐ）
+     ・balance …… 行の長さを均等に分配し、最終行に数文字だけ残るのを防ぐ
+     長い本文に付けると長い文節が丸ごと次行へ送られるため、短文だけに使うこと。 */
+  @media (min-width: 768px) {
+    .jp-lead {
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+  }
+
+  /* 【やや長い見出し用】
+     上の h1〜h4 は balance で行の長さを揃えているが、
+     20文字前後の見出しをスマホで表示すると1行の文字数が削られ、
+     「このページは「初任給が／高い企業」に絞ったデータ」のように
+     鉤括弧の途中で割れて読みにくくなる。
+     このクラスを付けた見出しだけ、スマホでは balance を解除する。
+
+     【重要・過去のバグ】
+     以前ここは word-break: normal としていた。
+     欧文の感覚では「標準の折り返し」だが、日本語では normal は
+     「文字と文字の間ならどこで改行してもよい」という意味になる。
+     そのため h1〜h4 に掛けた auto-phrase を打ち消してしまい、
+       「なぜ今、初任給の引き上／げが相次いでいるのか」
+       「同じ大卒でも、企業規模／で初任給は3万円変わる」
+     のように語の途中で割れていた。
+
+     balance だけを解除し、文節で折る auto-phrase は残すのが正しい。
+     （auto-phrase はChromeのみ対応。Safariは依然どこでも改行するため、
+       固有名詞など絶対に割りたくない語は .jp-nobreak で個別に囲む） */
+  .jp-heading {
+    word-break: auto-phrase;
+    text-wrap: initial;
+  }
+
+  /* 【固有名詞を途中で割らせない】
+     Chromeは word-break: auto-phrase で文節を判断して改行するが、
+     Safariは非対応で日本語をどこでも改行する。そのため見出しの中で
+     「霞ヶ関キ／ャピタル」のように社名が途中で割れることがあった。
+
+     keep-all は連続する文字の間での改行を禁止するので、
+     囲んだ範囲は原則1つのまとまりとして扱われる。
+     ただしそれだけでは極端に長い社名がはみ出すため、
+     overflow-wrap: anywhere を併用して、収まらないときだけ折り返す。
+
+     社名・ブランド名など、途中で切れると読めなくなる語にだけ使うこと。
+     長い文に付けると折り返し位置が不自然になる。 */
+  .jp-nobreak {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* 【記事本文の表】
+     スプレッドシートにMarkdownの表記法で書いた表は
+     lib/markdown.ts の withScrollableTables でこのdivに包まれる。
+
+     列が多い表はスマホの画面幅に収まらず、そのままだと
+     ページ全体が横スクロールしてしまう。
+     table 自体に overflow を効かせるには display:block にするしかないが、
+     それをすると列幅の自動調整が効かなくなる。
+     外側のdivにスクロールを預けるのが、表の見た目を保ったまま
+     解決できる唯一の方法。 */
+  .md-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.5rem 0;
+  }
+  .md-table-scroll > table {
+    margin: 0;
+    /* 中身に応じて広がるが、画面より狭いときは全幅に伸ばす */
+    min-width: 100%;
+    width: max-content;
+  }
+  /* セル内で数字や社名が不自然に折り返さないようにする。
+     入りきらない場合は横スクロールで見てもらう。 */
+  .md-table-scroll th,
+  .md-table-scroll td {
+    white-space: nowrap;
+  }
+  @media (min-width: 768px) {
+    .jp-heading {
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+  }
+
+  /* 【iOSでの見出しの折り返し】
+     word-break: auto-phrase は Chrome系だけの機能で、WebKitは非対応。
+     そしてiOSはブラウザの種類にかかわらず全てWebKitで描画されるため、
+     iPhoneでは Chrome を使っていても auto-phrase が効かない。
+     結果として
+       「なぜ今、初任給の引き上／げが相次いでいるのか」
+       「同じ大卒でも、企業規模／で初任給は3万円変わる」
+     のように語の途中で改行されていた。
+
+     そこで自動判定に頼らず、改行してよい位置を <wbr> で明示する。
+     ・keep-all …… 指定した位置以外では改行させない
+     ・anywhere … それでも1行に収まらないときだけ、やむを得ず折る
+     <wbr> は全ブラウザが対応しているので、iOSでも意図した位置で折れる。
+
+     このクラスを付けた見出しには、必ず <wbr>（JpPhrases コンポーネント）で
+     文節の区切りを与えること。区切りが1つも無いと keep-all のせいで
+     1行に収まらず anywhere が働き、結局どこでも折れてしまう。 */
+  .jp-phrase {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: initial;
+  }
+
+  /* 【広告枠】広告が実際に入ったときだけ、ラベルと余白を出す。
+     ------------------------------------------------------------------
+     以前は「広告が無いと分かったら隠す」という向きで書いていたが、
+     それだと AdSense が data-ad-status="unfilled" を付けてくれた場合しか
+     効かない。広告ブロッカーや通信エラーでスクリプトが動かなかったときは
+     属性が付かないため、「スポンサーリンク」の文字と確保した高さだけが
+     残り、本文の途中に意味のない空白ができていた。
+
+     判定を逆にして、filled のときだけ出す形にする。
+     広告が出ない理由が何であれ（未配信・ブロック・エラー）、
+     filled が付かない限り何も表示されないので、空白が残らない。
+
+     <ins> 自体は隠さずに残すこと。display:none の中にあると
+     AdSense が枠の横幅を測れず、広告の要求そのものが失敗する。
+     中身が無ければ <ins> の高さは自然に0になるので、見た目には出ない。
+
+     :has() は Chrome / Safari / Firefox の現行版すべてが対応済み。 */
+  .ad-slot {
+    margin: 0;
+  }
+  .ad-slot > .ad-slot__label {
+    display: none;
+  }
+  .ad-slot:has(ins[data-ad-status="filled"]) {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .ad-slot:has(ins[data-ad-status="filled"]) > .ad-slot__label {
+    display: block;
+  }
+
+  /* 【方針】本文の折り返しにはCSSで手を加えない。
+     以前 p に text-wrap:pretty、.prose p に word-break:auto-phrase を入れていたが、
+     日本語の長い文節が丸ごと次行に送られて右側が大きく空き、かえって読みにくかった。
+     ブラウザ標準の折り返しに任せるのが最も自然。
+     （見出しは短く行数も少ないため、h1〜h4 のみ auto-phrase / balance を維持している） */
+
+  /* 選択範囲をブランドカラーに。細部だが「作り込まれている」印象に効く */
+  ::selection {
+    background: oklch(var(--primary) / 0.18);
+    color: oklch(var(--foreground));
+  }
+
+  /* キーボード操作時のフォーカスを分かりやすく、かつ上品に。
+     マウス操作時には出ないので通常の見た目は変わらない */
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 2px;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  /* スクロールバーを細く background に馴染ませる（Chrome/Edge/Safari） */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(var(--muted-foreground) / 0.25);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--muted-foreground) / 0.45);
+    background-clip: content-box;
+  }
+
+  /* ページ内リンク移動を滑らかに（目次やアンカーの体験が良くなる） */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* 動きを減らす設定の人には、アニメーションを無効化する */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------
+     カードの立体感。
+     影と transform のみを扱い、寸法（padding・サイズ）には触れない。
+     translateY(-2px) は要素の占有領域を変えないため、行の高さもずれない。
+     ------------------------------------------------------------------ */
+  [data-slot="card"] {
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow 220ms var(--ease-out-soft),
+      transform 220ms var(--ease-out-soft),
+      border-color 220ms var(--ease-out-soft);
+  }
+
+  /* 既存クラスで hover:shadow-* を持つカードもあるため、
+     ホバー時の見え方をここで統一する */
+  [data-slot="card"]:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+    border-color: oklch(var(--border) / 0.7);
+  }
+
+  /* ------------------------------------------------------------------
+     【スマホの文字サイズ底上げ】
+     日本語は同じpx数でも英字より小さく見えるため、標準サイズでは端末上で読みづらい。
+     個別クラスを何十箇所も書き換えると漏れと事故が出るので、
+     スマホ幅でのみ実寸を引き上げる。
+
+     基準は企業詳細ページの本文（17px）。読みやすいと評価されたこのサイズに
+     他ページの本文も揃え、補助的なラベルはそれより一段小さくする。
+       text-base … 17px（本文。企業詳細と同じ）
+       text-sm  … 16px（本文に準じる文章）
+       text-xs  … 13px（ラベル・注記）
+
+     ・上限を 639.98px にしているのは Tailwind の sm: (min-width:640px) と
+       範囲を重ねないため。sm:text-xs 等の意図的な指定を打ち消さない。
+     ・md:text-* などPC向け指定は 768px 以上なので影響を受けない。
+     ・行の高さも合わせて上げ、詰まって見えないようにしている。
+     ------------------------------------------------------------------ */
+  @media (max-width: 639.98px) {
+    .text-base {
+      font-size: 1.0625rem;  /* 16px → 17px（企業詳細の本文と同じ） */
+      line-height: 1.75rem;
+    }
+    .text-xs {
+      font-size: 0.8125rem;  /* 12px → 13px */
+      line-height: 1.125rem;
+    }
+    .text-sm {
+      font-size: 1rem;       /* 14px → 16px（本文に準じる文章が多いため） */
+      line-height: 1.625rem;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     【本文（prose）の日本語組版】
+     企業概要などの長文がスマホで読みにくかったため調整する。
+
+     行間だけを調整する。折り返し位置には干渉しない。
+     （word-break:auto-phrase は本文に入れると長い文節が丸ごと次行に送られ、
+       右側が大きく空いて不自然になったため使わない）
+
+     typographyプラグインの既定の行間は1.8。17pxの日本語＋狭い画面では
+     行が詰まって見えるため、スマホのみ1.95に広げる。
+
+     セレクタを `.prose p`（詳細度0,1,1）にしているのは、
+     プラグイン側が `:where()` を使った詳細度0,1,0で定義しており、
+     確実に上書きするため。
+     ------------------------------------------------------------------ */
+  @media (max-width: 639.98px) {
+    .prose p,
+    .prose li {
+      line-height: 1.95;
+    }
+  }
+
+  /* ボタン・リンクの反応を滑らかに。色以外は変化させない */
+  a, button, [role="button"] {
+    transition:
+      background-color 160ms var(--ease-out-soft),
+      color 160ms var(--ease-out-soft),
+      border-color 160ms var(--ease-out-soft),
+      box-shadow 160ms var(--ease-out-soft),
+      opacity 160ms var(--ease-out-soft);
+  }
+  @keyframes animate-gradient {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+}

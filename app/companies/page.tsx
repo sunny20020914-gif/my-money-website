@@ -1,7 +1,9 @@
 import { fetchAllUniqueCompanies } from "@/lib/sheets"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { CompanyLogo } from "@/components/company-logo"
+import { CompanySearch } from "@/components/company-search"
+import { CompanyDirectory, type DirectoryEntry } from "@/components/company-directory"
+import { splitSearchTerms, kanaReading, kanaRowOf } from "@/lib/company-search"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { AdBanner } from "@/components/ad-banner"
@@ -28,39 +30,46 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/companies` },
 }
 
-/** 社名の頭文字でグループ分けするためのキーを返す */
-function initialKey(name: string): string {
-  const c = (name ?? "").trim().charAt(0)
-  if (!c) return "その他"
-  // 英数字始まりは A-Z / 0-9 でまとめる
-  if (/[A-Za-z]/.test(c)) return c.toUpperCase()
-  if (/[0-9０-９]/.test(c)) return "0-9"
-  // ひらがな・カタカナ・漢字はまとめて「日本語社名」に寄せる
-  // （読み仮名を持っていないため五十音順には並べられない）
-  return "日本語"
-}
-
 export default async function CompaniesIndexPage() {
   const all = await fetchAllUniqueCompanies()
 
-  // 初任給の高い順。データが無い企業は末尾に回す
+  // 初任給の高い順。データが無い企業は末尾に回す（構造化データの並び順にも使う）
   const num = (v: number | string | null | undefined) =>
     typeof v === "number" && v > 0 ? v : null
   const companies = [...all].sort(
     (a, b) => (num(b.baseMonthly) ?? -1) - (num(a.baseMonthly) ?? -1),
   )
 
-  // 頭文字でグルーピング（英字 → 数字 → 日本語 の順）
-  const groups = new Map<string, typeof companies>()
+  /**
+   * 【同じ会社を1社にまとめる】Accenture の戦略職・非戦略職のように、
+   * 同じ社名でコース別の行がある企業は1社にまとめ、中でコース別に見せる。
+   * コース名は H列（説明文）の最初の一文を使う（例「戦略コンサルタント」）。
+   */
+  const byName = new Map<string, DirectoryEntry>()
   for (const c of companies) {
-    const k = initialKey(c.company)
-    if (!groups.has(k)) groups.set(k, [])
-    groups.get(k)!.push(c)
+    if (!c.id || !c.company) continue
+    const label = (c.description || "").split(/[。.]/)[0]?.trim() || "コース"
+    const course = { id: c.id, label, monthly: num(c.baseMonthly) }
+    const prev = byName.get(c.company)
+    if (prev) {
+      prev.courses.push(course)
+      if ((course.monthly ?? -1) > (prev.maxMonthly ?? -1)) prev.maxMonthly = course.monthly
+      continue
+    }
+    const terms = splitSearchTerms(c.searchTerms)
+    const reading = kanaReading(c.company, terms)
+    byName.set(c.company, {
+      name: c.company,
+      kanaRow: kanaRowOf(reading),
+      sortKey: reading ?? c.company,
+      industry: (c.industry || "").split("/")[0]?.trim() || "",
+      logo: c.logo,
+      domain: c.domain,
+      maxMonthly: course.monthly,
+      courses: [course],
+    })
   }
-  const orderedKeys = Array.from(groups.keys()).sort((a, b) => {
-    const rank = (k: string) => (k === "日本語" ? 2 : k === "0-9" ? 1 : 0)
-    return rank(a) - rank(b) || a.localeCompare(b)
-  })
+  const entries = Array.from(byName.values())
 
   const itemListLd = {
     "@context": "https://schema.org",
@@ -104,54 +113,21 @@ export default async function CompaniesIndexPage() {
                 掲載企業一覧【{FISCAL_YEAR}年最新】
               </h1>
               <p className="text-[15px] md:text-base leading-relaxed text-muted-foreground">
-                当サイトに掲載している{companies.length}社の一覧です。
+                当サイトに掲載している{entries.length}社の一覧です。
                 社名をクリックすると、その企業の初任給・手取りの目安・全社員の平均年収・
                 業績データをまとめたページに移動します。
-                初任給の高い順に並べています。
               </p>
             </div>
 
-            <AdBanner />
+            {/* 上に検索窓。社名が決まっている人は、一覧を見ずにここから直接飛べる */}
+            <div className="max-w-xl mb-5">
+              <CompanySearch placeholder="企業名で検索（例：アクセンチュア）" />
+            </div>
 
-            <div className="mt-8 space-y-8">
-              {orderedKeys.map((key) => (
-                <section key={key}>
-                  <h2 className="text-lg font-bold text-foreground border-b pb-2 mb-3">
-                    {key}
-                    <span className="ml-2 text-sm font-normal text-muted-foreground">
-                      {groups.get(key)!.length}社
-                    </span>
-                  </h2>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    {groups.get(key)!.map((c) => (
-                      <li key={c.id}>
-                        <Link
-                          href={`/companies/${c.id}`}
-                          className="flex items-center gap-3 p-2.5 rounded-lg border bg-card hover:bg-accent transition-colors"
-                        >
-                          <CompanyLogo
-                            logo={c.logo}
-                            domain={c.domain}
-                            company={c.company}
-                            size={32}
-                            className="w-8 h-8 rounded object-contain shrink-0"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-foreground truncate">
-                              {c.company}
-                            </p>
-                            {typeof c.baseMonthly === "number" && (
-                              <p className="text-xs text-muted-foreground tabular">
-                                初任給 ¥{c.baseMonthly.toLocaleString()}/月
-                              </p>
-                            )}
-                          </div>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
+            <CompanyDirectory entries={entries} />
+
+            <div className="mt-8">
+              <AdBanner />
             </div>
 
             <div className="mt-10 flex flex-wrap gap-3">
