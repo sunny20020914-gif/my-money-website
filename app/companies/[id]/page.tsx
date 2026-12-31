@@ -570,9 +570,6 @@ export default async function CompanyPage({ params }: Props) {
             <p className="mt-2 text-xs text-muted-foreground">
               最終更新日: <time dateTime={lastUpdated.iso}>{lastUpdated.label}</time>
             </p>
-            <div className="mt-3">
-              <ShareButtons url={pageUrl} text={`${company.company}の初任給・年収・手取り情報`} />
-            </div>
           </section>
 
           {/*【目次】タブ切り替えの代わりに置いたページ内リンク。
@@ -706,6 +703,12 @@ export default async function CompanyPage({ params }: Props) {
                     次の操作と注釈は手取りセクションにまとめる。 */}
               </CardContent>
             </Card>
+            {/* 【共有ボタンは給与の下】以前は見出しの直下（給与カードより上）にあり、
+                ページを開いた人が真っ先に知りたい金額が共有ボタンの分だけ下に押されていた。
+                共有したくなるのは金額を見たあとなので、給与カードの直後に置く。 */}
+            <div className="mt-3">
+              <ShareButtons url={pageUrl} text={`${company.company}の初任給・年収・手取り情報`} />
+            </div>
           </section>
 
           {/* --- 手取りの内訳（「企業名 初任給 手取り」で流入を取るための中核セクション）---

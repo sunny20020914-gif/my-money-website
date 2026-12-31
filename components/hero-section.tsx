@@ -68,7 +68,10 @@ export function HeroSection() {
           </div>
 
           <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-5 leading-[1.3]">
-            <span className="bg-gradient-to-r from-primary from-30% via-primary-foreground to-primary to-70% bg-[length:200%_auto] bg-clip-text text-transparent animate-[animate-gradient_9s_ease_infinite]">
+            {/* 【光の演出を外した】以前はグラデーションを流すアニメーションで、
+                白に近い色が通る瞬間に「調べる」が背景に溶けて読めなくなっていた。
+                見出しは読めることが最優先なので、サイトの青で固定する。 */}
+            <span className="text-primary">
               企業の初任給と平均年収を、
               <br className="md:hidden" />
               データで調べる

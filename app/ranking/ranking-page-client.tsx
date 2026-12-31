@@ -108,19 +108,49 @@ const LeadBlocks = ({
         >
           {highlightNumbers(block.heading)}
         </h2>
-        <p
-          className={
-            variant === "lead"
-              ? "text-[16px] md:text-base leading-[2.05] text-muted-foreground"
-              : "text-[15px] md:text-base leading-relaxed text-muted-foreground"
-          }
-        >
-          {highlightNumbers(block.body)}
-        </p>
+        {variant === "lead" ? (
+          <LeadBody body={block.body} />
+        ) : (
+          <p className="text-[15px] md:text-base leading-relaxed text-muted-foreground">
+            {highlightNumbers(block.body)}
+          </p>
+        )}
       </div>
     ))}
   </div>
 )
+
+/**
+ * ページ冒頭のリード文の本文。
+ *
+ * 【スマホは2行で止める】全文だと7行あり、ランキング本体を押し下げていた。
+ * line-clamp で見た目だけ2行に切り、「続きを読む」で開く。
+ * 文章は最初からHTMLに全文入っているので、検索エンジンには従来どおり読まれる。
+ * PC（md以上）は幅があるので常に全文を出し、ボタンも出さない。
+ */
+function LeadBody({ body }: { body: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div>
+      <p
+        className={`text-[16px] md:text-base leading-[2.05] text-muted-foreground md:line-clamp-none ${
+          open ? "" : "line-clamp-2"
+        }`}
+      >
+        {highlightNumbers(body)}
+      </p>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="md:hidden mt-0.5 text-[14px] font-semibold text-primary"
+        >
+          続きを読む
+        </button>
+      )}
+    </div>
+  )
+}
 
 /**
  * 日本語の見出しを、指定した文節の区切りで折り返す。
@@ -190,7 +220,7 @@ const CompanyCard = ({
       return (
         <span
           className={
-            (isMobile ? "text-2xl" : "text-3xl") + " font-bold text-muted-foreground"
+            (isMobile ? "text-lg" : "text-3xl") + " font-bold text-muted-foreground"
           }
         >
           {NO_DATA}
@@ -201,8 +231,8 @@ const CompanyCard = ({
     const valueComponent = (
       <span className={
         isNumberValue
-          ? (isMobile ? "text-2xl" : "text-3xl") + " font-bold text-primary"
-          : (isMobile ? "text-base" : "text-lg") + " font-semibold text-primary"
+          ? (isMobile ? "text-lg" : "text-3xl") + " font-bold text-primary"
+          : (isMobile ? "text-sm" : "text-lg") + " font-semibold text-primary"
       }>
         {isNumberValue ? `¥${(salaryValue as number).toLocaleString()}` : salaryValue}
       </span>
@@ -232,7 +262,9 @@ const CompanyCard = ({
   // スマホは各レイアウト側で余白を持つため py-0 にし、
   // PCは従来どおり py-6 を維持する。
   return (
-    <Card className="py-0 lg:py-6 hover:shadow-lg transition-shadow">
+    // 【スマホは罫線で区切った行】枠・角丸・影を外し、下罫線だけで区切る。
+    // 外側の枠は一覧のラッパー側が持つ。PC（lg以上）は従来どおりカード。
+    <Card className="py-0 lg:py-6 hover:shadow-lg transition-shadow max-lg:gap-0 max-lg:rounded-none max-lg:border-0 max-lg:border-b max-lg:bg-transparent max-lg:shadow-none max-lg:hover:shadow-none max-lg:hover:transform-none">
       {/* PC (lg以上) 用のレイアウト */}
       <div className="hidden lg:block">
         <CardContent className="px-6 pt-4 pb-2 flex flex-col">
@@ -350,89 +382,53 @@ const CompanyCard = ({
           カード同士の隙間を6pxまで詰めたぶん、区切りは
           カード内側の余白で作る。下がわずかに広いほうが
           1枚のまとまりとして見え、次のカードとの境目もはっきりする。 */}
-      <div className="relative px-3 pt-4 pb-5 md:px-6 md:pt-5 md:pb-6 lg:hidden">
+      <div className="relative px-3 py-2.5 md:px-6 md:py-4 lg:hidden">
         {/* 透明なリンク面。見た目は持たず、タップ領域と読み上げのためだけに置く。
             aria-label が無いと中身が空のリンクとして読み上げられてしまう。 */}
         {company.id && (
           <Link
             href={`/companies/${company.id}`}
             aria-label={`${company.company}の初任給・年収の詳細を見る`}
-            className="absolute inset-0 z-[1] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="absolute inset-0 z-[1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
           />
         )}
 
-        {/* 上段：順位・ロゴ・企業名・保存 */}
-        <div className="flex items-center gap-3">
-          <div className={`flex items-center justify-center w-9 h-9 rounded-full font-bold text-sm flex-shrink-0 ${(company.rank || index + 1) <= 3 ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>
+        {/* 【1行に詰めた構成】順位・ロゴの右に、社名と金額を2段で積む。
+            以前は金額を独立した下段に置いていたため1社あたりの高さが大きく、
+            1画面に入る社数が少なかった。金額を社名の右下に寄せて約3割短くする。
+            順位の丸とロゴも少し小さくし、詰めた行の中で目立ちすぎないようにしている。 */}
+        <div className="flex items-center gap-2.5">
+          <div className={`flex items-center justify-center w-[30px] h-[30px] rounded-full font-bold text-[13px] flex-shrink-0 ${(company.rank || index + 1) <= 3 ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground"}`}>
             {company.rank || index + 1}
           </div>
           <CompanyLogo
             logo={company.logo}
             domain={company.domain}
             company={company.company}
-            size={40}
-            className="w-10 h-10 rounded-lg object-contain flex-shrink-0"
+            size={34}
+            className="w-[34px] h-[34px] rounded-lg object-contain flex-shrink-0"
           />
-          {/* min-w-0 が無いと長い企業名がflexを押し広げてカードから溢れる。
-              text-balance は2行に折り返る際に行の長さを均等に分割し、
-              最終行に1〜2文字だけ残る不格好な折り返しを防ぐ。 */}
-          {/* 【スマホは3情報に絞る】業界バッジは出さない（詳細ページで確認できる）。
-              一覧はアイコン・企業名・初任給に絞り、1画面に入る社数を増やす */}
-          {/* 【保存ボタンを外した】右端に☆を置いていたが、40pxを占めるぶん
-              企業名の幅が削られ、長い社名が2行に折り返しやすくなっていた。
-              一覧は見比べる場所なので、保存は詳細ページに任せる
-              （components/favorite-company-button.tsx）。
-              これで企業名は179px→219pxまで広がる。 */}
           <div className="min-w-0 flex-1 text-left">
-            <h3 className="text-base font-bold text-foreground leading-snug text-balance">{company.company}</h3>
+            <h3 className="text-[15px] font-bold text-foreground leading-snug text-balance">{company.company}</h3>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 min-w-0">
+                <span className="text-xs text-muted-foreground shrink-0">
+                  {rankingTypes.find((r) => r.id === selectedRanking)?.label}
+                </span>
+                <SalaryDisplay isMobile />
+              </div>
+              {/* 行全体が押せることを示す目印（リンクは上の透明な面が担う） */}
+              {company.id && (
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+              )}
+            </div>
           </div>
         </div>
 
-        {/* 下段：金額と、詳細への矢印。
-
-            【左端をロゴに揃える】pl-12 = 48px は
-              順位バッジ w-9（36px）＋ gap-3（12px）
-            の合計で、ちょうど上段のロゴの左端に一致する。
-            上段の gap やバッジの大きさを変えたときは、この数値も直すこと。
-
-            順位バッジは「何位か」を示す欄であって企業の情報ではない。
-            金額をバッジと同じ左端に置くと順位の欄にはみ出して見えるため、
-            ロゴから始まる「企業の情報」の列に揃える。
-
-            items-baseline: ラベル(14px)と金額(24px)の文字の下端を揃える。
-              中央揃えにすると、大きい数字に対してラベルが浮いて見える。 */}
-        <div className="mt-2 flex items-baseline justify-between gap-3 pl-12">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-            <span className="text-sm text-muted-foreground shrink-0">
-              {rankingTypes.find((r) => r.id === selectedRanking)?.label}
-            </span>
-            <SalaryDisplay isMobile />
-          </div>
-          {/* カード全体が押せることを示す目印。スマホにはホバーが無いため、
-              押せる場所であることを見た目で伝える手がかりが要る。
-              リンクは上の透明な面が担うので、ここは装飾に徹する（aria-hidden）。
-
-              【「詳細」の文字を外した理由】インデントを入れたぶん横幅が狭まり、
-              「想定年収 ¥14,000,000」のような長い組み合わせで金額が
-              次の行に落ちるようになった。一部のカードだけ2行になると
-              並びが不揃いに見える。矢印だけでも一覧の行が押せることは伝わる。 */}
-          {company.id && (
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-          )}
-        </div>
-
-        {/*【説明文】スプレッドシートのH列（description）に文章があるときだけ表示する。
-            空欄の企業ではこのブロックごと出ないので、
-            見出しだけ残って中身が空になることはない。
-
-            2行で打ち切っている（line-clamp-2）。企業によって文章の長さがまちまちで、
-            長い1社のためにカードが伸びると一覧の行の高さが不揃いになり、
-            順位を見比べるという本来の目的を損なうため。
-            全文は詳細ページで読める。
-
-            左端は金額行と同じ pl-12（ロゴの左端）に揃える。 */}
+        {/*【説明文】H列に文章があるときだけ。2行で打ち切り、行の高さを揃える。
+            左端は社名の列（順位30px＋間隔10px＋ロゴ34px＋間隔10px＝84px）に揃える。 */}
         {company.description && (
-          <p className="mt-2 pl-12 text-[13px] leading-relaxed text-muted-foreground line-clamp-2">
+          <p className="mt-1 pl-[84px] text-xs leading-relaxed text-muted-foreground line-clamp-2">
             {company.description}
           </p>
         )}
@@ -727,7 +723,7 @@ export function RankingPageClient({
                 業界の傾向と読み方の注意は一覧のあと（下部の解説セクション）に回し、
                 ランキング本体が早く現れるようにしている。 */}
             {leadBefore.length > 0 && (
-              <section className="mb-8">
+              <section className="mb-4 md:mb-8">
                 <LeadBlocks blocks={leadBefore} />
               </section>
             )}
@@ -735,7 +731,10 @@ export function RankingPageClient({
             {/* 【SEO】集計サマリー: 結論の1文は常時表示、業種別表は折りたたみ
                 （details内のコンテンツも初期HTMLに含まれクローラーに読まれる） */}
             {summary && summary.avgMonthly !== null && (
-              <div className="mb-6 rounded-xl border bg-card p-4 md:p-5">
+              /* 【スマホは文字も余白も詰める】この集計と下の切り替えだけで
+                 スマホの1画面を埋めていたため、数字22→18px・ラベル13→11pxに下げ、
+                 余白も詰めて、ランキング本体を早く出す。PCは従来どおり。 */
+              <div className="mb-3 md:mb-6 rounded-xl border bg-card p-3 md:p-5">
                 {/*【何のデータかを直前に書く】
                     すぐ上のリード文が「大卒の平均初任給は262,300円（厚労省）」という
                     公的統計の話なので、続けて371,217円という数字が出ると、
@@ -744,7 +743,7 @@ export function RankingPageClient({
                     カードの直前に出典と母集団を置いて、read順に沿って誤解を断つ。
                     「全国平均ではない」と明示しないと、当サイトの平均が
                     日本の相場だと受け取られかねない（YMYL領域では致命的）。 */}
-                <div className="mb-3 pb-3 border-b">
+                <div className="mb-2 pb-1.5 md:mb-3 md:pb-3 border-b">
                   {/*【補足文を削除】以前はこの下に
                        「上の全国平均とは別のデータです。初任給の高い企業を中心に
                          収録しているため、世間の相場より高くなります。」
@@ -753,7 +752,7 @@ export function RankingPageClient({
                      見出しを「掲載」から「厳選」に変えたことで、
                      母集団が選別されたものだという性格は見出し自体が伝える。
                      2行を読ませなくても誤読は避けられる。 */}
-                  <p className="text-sm font-bold text-foreground">
+                  <p className="text-[13px] md:text-sm font-bold text-foreground">
                     当サイト厳選{summary.withMonthly}社の集計
                   </p>
                 </div>
@@ -762,33 +761,33 @@ export function RankingPageClient({
                 {/* 【スマホでの見え方】数字が18pxだとカードの余白ばかり目立っていた。
                     22pxまで上げ、ラベルとの間隔を詰めて数字を主役にする。
                     ¥368,230 のような8文字でも2列グリッドに収まる大きさ。 */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mb-4">
-                  <div className="rounded-lg bg-muted/50 px-2 py-3 text-center">
-                    <div className="text-xs text-muted-foreground mb-0.5">平均初任給</div>
-                    <div className="text-[22px] md:text-2xl font-bold text-primary tabular leading-tight">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5 md:gap-3 mb-1.5 md:mb-4">
+                  <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-3 text-center">
+                    <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">平均初任給</div>
+                    <div className="text-lg md:text-2xl font-bold text-primary tabular leading-tight">
                       ¥{summary.avgMonthly.toLocaleString()}
                     </div>
                   </div>
                   {summary.medianMonthly !== null && (
-                    <div className="rounded-lg bg-muted/50 px-2 py-3 text-center">
-                      <div className="text-xs text-muted-foreground mb-0.5">中央値</div>
-                      <div className="text-[22px] md:text-2xl font-bold text-foreground tabular leading-tight">
+                    <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-3 text-center">
+                      <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">中央値</div>
+                      <div className="text-lg md:text-2xl font-bold text-foreground tabular leading-tight">
                         ¥{summary.medianMonthly.toLocaleString()}
                       </div>
                     </div>
                   )}
-                  <div className="rounded-lg bg-muted/50 px-2 py-3 text-center">
-                    <div className="text-xs text-muted-foreground mb-0.5">掲載企業数</div>
-                    <div className="text-[22px] md:text-2xl font-bold text-foreground tabular leading-tight">
+                  <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-3 text-center">
+                    <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">掲載企業数</div>
+                    <div className="text-lg md:text-2xl font-bold text-foreground tabular leading-tight">
                       {summary.withMonthly}
-                      <span className="text-sm font-normal text-muted-foreground">社</span>
+                      <span className="text-[13px] md:text-sm font-normal text-muted-foreground">社</span>
                     </div>
                   </div>
-                  <div className="rounded-lg bg-muted/50 px-2 py-3 text-center">
-                    <div className="text-xs text-muted-foreground mb-0.5">40万円以上</div>
-                    <div className="text-[22px] md:text-2xl font-bold text-foreground tabular leading-tight">
+                  <div className="rounded-lg bg-muted/50 px-2 py-1.5 md:py-3 text-center">
+                    <div className="text-[11px] md:text-xs text-muted-foreground mb-0.5">40万円以上</div>
+                    <div className="text-lg md:text-2xl font-bold text-foreground tabular leading-tight">
                       {summary.over40}
-                      <span className="text-sm font-normal text-muted-foreground">社</span>
+                      <span className="text-[13px] md:text-sm font-normal text-muted-foreground">社</span>
                     </div>
                   </div>
                 </div>
@@ -805,8 +804,8 @@ export function RankingPageClient({
                    AI検索に引用させる目的で置いていたが、その役割は
                    ページ冒頭のリード文と、この下の解説セクションが担っている。 */}
                 {summary.industryAverages.length > 0 && (
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-[15px] font-semibold text-primary hover:underline">
+                  <details className="mt-1.5 md:mt-3">
+                    <summary className="cursor-pointer text-[13px] md:text-[15px] font-semibold text-primary hover:underline">
                       業種別の平均初任給・調査概要を見る
                     </summary>
                     <div className="overflow-x-auto mt-3">
@@ -845,14 +844,17 @@ export function RankingPageClient({
             )}
 
             {/* 検索・絞り込み（コンパクト化: ランキング1位がファーストビューに入るように） */}
-            <Card className="mb-6">
-              <CardContent className="pt-4 md:pt-5">
-                <div className="flex flex-col gap-3">
+            {/* 【スマホは詰める】Card既定の上下24pxずつ（py-6）が内側の余白に重なり、
+                上に40px近い空白ができていた。スマホは py-0 にして内側だけで余白を持ち、
+                文字・ボタン・検索欄も1段小さくする。PCは従来どおり。 */}
+            <Card className="mb-4 md:mb-6 max-md:py-0">
+              <CardContent className="px-3 py-3 md:px-6 md:pt-5 md:pb-0">
+                <div className="flex flex-col gap-2 md:gap-3">
                   {/* 【意図】以前は小さなボタンが並ぶだけで「切り替えられる」ことに気づかれず、
                       初期表示の初任給しか見られていなかった。
                       枠で囲ったセグメント型トグルにし、見出しを添えて切り替えを明示する。 */}
                   <div>
-                    <p className="text-sm font-semibold text-foreground mb-2">
+                    <p className="text-[13px] md:text-sm font-semibold text-foreground mb-1.5 md:mb-2">
                       ランキングの種類を切り替え
                       {/* 補足はスマホでは出さない。トグル自体を見れば
                           切り替えられることは分かるため。 */}
@@ -874,14 +876,14 @@ export function RankingPageClient({
                         「2つあって、今はこちらが選ばれている」が一目で分かる。 */}
                     <div
                       aria-label="ランキングの種類"
-                      className="grid grid-cols-2 gap-2.5 sm:inline-flex sm:gap-3"
+                      className="grid grid-cols-2 gap-2 sm:inline-flex sm:gap-3"
                     >
                       {rankingTypes
                         .filter((type) => type.id !== "base")
                         .map((type) => {
                           const isSelected = selectedRanking === type.id
                           const href = type.id === "annual" ? "/ranking/annual" : "/ranking"
-                          const cls = `sm:px-12 px-4 py-3 rounded-xl border-2 text-base md:text-lg font-bold transition-all text-center ${
+                          const cls = `sm:px-12 px-4 py-2 md:py-3 rounded-xl border-2 text-[15px] md:text-lg font-bold transition-all text-center ${
                             isSelected
                               // 選択中: 塗りつぶし。今どちらを見ているかを明示する
                               ? "bg-primary border-primary text-primary-foreground shadow-sm"
@@ -909,42 +911,30 @@ export function RankingPageClient({
                     {rankingTypes.find((type) => type.id === selectedRanking)?.description}
                   </p>
 
-                  {/* 【導線】もう一方のランキングへのテキストリンク */}
-                  {selectedRanking === "monthly" ? (
-                    <Link
-                      href="/ranking/annual"
-                      className="self-start text-[15px] font-semibold text-primary hover:underline text-left"
-                    >
-                      賞与を含めた「想定年収ランキング」も見る →
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/ranking"
-                      className="self-start text-[15px] font-semibold text-primary hover:underline text-left"
-                    >
-                      毎月の手取りに直結する「初任給ランキング」も見る →
-                    </Link>
-                  )}
-
+                  {/*【削除】以前ここに「賞与を含めた『想定年収ランキング』も見る →」
+                      （想定年収ページでは「初任給ランキング」も見る →）があった。
+                      すぐ上の切り替えボタンと行き先が同じで、同じ機能が2つ並んでいた。 */}
                   <div className="relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Search className="absolute left-3.5 md:left-4 top-1/2 -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
+                    {/* text-base(16px)はスマホでも維持する。16px未満にすると
+                        iPhoneが入力時に画面を自動で拡大してしまうため。高さだけ詰める。 */}
                     <Input
                       placeholder="企業名、業界などで検索..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-12 h-12 text-base placeholder:text-sm"
+                      className="w-full pl-10 md:pl-12 h-10 md:h-12 text-base placeholder:text-xs md:placeholder:text-sm"
                     />
                   </div>
                   {industryList.length > 0 && (
-                    <div className="border-t border-border pt-4 space-y-4">
+                    <div className="border-t border-border pt-2 md:pt-4 space-y-2 md:space-y-4">
                       <Button
                         variant="outline"
                         size="lg"
                         onClick={() => setIsIndustryFilterOpen(prev => !prev)}
-                        className="w-full md:w-auto font-semibold text-base"
+                        className="w-full md:w-auto h-9 md:h-10 font-semibold text-[14px] md:text-base"
                       >
                         業界で絞り込む
-                        <ChevronDown className={`ml-2 h-5 w-5 transition-transform ${isIndustryFilterOpen ? 'rotate-180' : ''}`} />
+                        <ChevronDown className={`ml-2 h-4 w-4 md:h-5 md:w-5 transition-transform ${isIndustryFilterOpen ? 'rotate-180' : ''}`} />
                       </Button>
                       {isIndustryFilterOpen && (
                         <div className="flex flex-wrap gap-2">
@@ -975,9 +965,9 @@ export function RankingPageClient({
                       業界で絞り込むの下に移し、既定では閉じておく。
                       <details> なので中身はHTMLに含まれ、検索エンジンからは
                       従来どおりリンクとして読まれる（クロール導線は維持される）。 */}
-                  <details className="border-t pt-4">
+                  <details className="border-t pt-2 md:pt-4">
                     <summary className="cursor-pointer list-none">
-                      <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-foreground">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] md:text-[15px] font-semibold text-foreground">
                         金額以外の切り口で並べる
                         <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform [details[open]_&]:rotate-180" />
                       </span>
@@ -1011,7 +1001,9 @@ export function RankingPageClient({
               /* 【カード間の隙間】6pxまで詰める。
                  隙間で区切りを作るのではなく、カード自身の枠線と
                  下側の余白で区切りを感じさせるほうが一覧が締まって見える。 */
-              <div className="space-y-1.5">
+              /* 【スマホは1枚の枠に罫線で並べる】カード同士の隙間をなくし、
+                 外枠だけをここで持つ。PCは従来どおり6px間隔のカード。 */
+              <div className="lg:space-y-1.5 max-lg:rounded-xl max-lg:border max-lg:bg-card max-lg:overflow-hidden">
                 {displayedCompanies.map((company, index) => (
                   <React.Fragment key={`${selectedRanking}-${company.company}-${index}`}>
                     <CompanyCard

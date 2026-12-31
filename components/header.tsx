@@ -145,7 +145,9 @@ export function Header() {
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="sm" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            {/* 【押しやすさ】size="sm" のままだと36×32pxで、指で押すには小さかった。
+                押せる範囲を44×44px（スマホで推奨される最小サイズ）に広げる。アイコンの大きさは同じ。 */}
+            <Button variant="ghost" size="icon" className="md:hidden h-11 w-11 -mr-2" aria-label={isMenuOpen ? "メニューを閉じる" : "メニューを開く"} onClick={() => setIsMenuOpen(!isMenuOpen)}>
               {isMenuOpen ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
             </Button>
           </div>

@@ -115,7 +115,8 @@ export async function RankingPreview() {
                     <div className="p-4 md:p-6 lg:hidden">
                       <div className="flex flex-col gap-4 py-2">
                         {/* 上段：企業情報 */}
-                        <div className="flex items-center gap-4">
+                        {/* 社名を1行に収めるため、間隔を gap-4 → gap-3 に詰めている */}
+                        <div className="flex items-center gap-3">
                           <div className="flex items-center justify-center w-9 h-9 rounded-full bg-primary text-primary-foreground font-bold text-sm flex-shrink-0">
                             {company.rank}
                           </div>
@@ -130,8 +131,11 @@ export async function RankingPreview() {
                           ) : (
                             <div className="w-10 h-10 rounded-lg bg-muted/50" />
                           )}
-                          <div className="ml-1">
-                            <h3 className="text-base font-bold text-foreground leading-tight">
+                          {/* 【社名は改行させない】「GMOインターネットグループ」が2行に割れていた。
+                              1行に固定し、画面に収まらない極端に長い社名だけ末尾を「…」で省略する。
+                              min-w-0 が無いと truncate が効かず、カードからはみ出す。 */}
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-[15px] font-bold text-foreground leading-tight whitespace-nowrap truncate">
                               {company.id ? (
                                 <Link href={`/companies/${company.id}`} className="hover:text-primary hover:underline transition-colors">
                                   {company.company}
@@ -152,7 +156,7 @@ export async function RankingPreview() {
                           <div className="grid grid-cols-2 gap-x-12 gap-y-3 items-start pl-[52px]">
                             <div>
                               <div className="text-sm text-muted-foreground">初任給（月額）</div>
-                              <div className="text-2xl font-bold text-primary">
+                              <div className="text-xl font-bold text-primary">
                                 {formatYen(company.baseMonthly)}
                               </div>
                               <div className="mt-4">
@@ -162,16 +166,18 @@ export async function RankingPreview() {
                                 </div>
                               </div>
                             </div>
-                            <div>
+                            {/* 従業員数と設立年をそれぞれ1行に（以前は従業員数がラベルと値で2行使っていた）。
+                                空欄時の内部値は従業員数が "?"、設立年が 0。
+                                そのままだと「?」「設立: 0年」になるので "-" に寄せる */}
+                            <div className="text-xs leading-relaxed whitespace-nowrap">
                               <div>
-                                <div className="text-xs text-muted-foreground">従業員数</div>
-                                {/* 空欄時の内部値は従業員数が "?"、設立年が 0。
-                                    そのままだと「?」「設立: 0年」になるので "-" に寄せる */}
-                                <div className="text-xs font-semibold text-foreground">
-                                  {formatWithUnit(company.employees, "人")}
-                                </div>
+                                <span className="text-muted-foreground">従業員数: </span>
+                                <span className="font-semibold text-foreground">{formatWithUnit(company.employees, "人")}</span>
                               </div>
-                              <div className="text-xs text-muted-foreground mt-0.5">設立: {formatYear(company.founded)}</div>
+                              <div>
+                                <span className="text-muted-foreground">設立: </span>
+                                <span className="font-semibold text-foreground">{formatYear(company.founded)}</span>
+                              </div>
                             </div>
                           </div>
                         </div>
