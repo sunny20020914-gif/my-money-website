@@ -220,7 +220,7 @@ const CompanyCard = ({
       return (
         <span
           className={
-            (isMobile ? "text-lg" : "text-3xl") + " font-bold text-muted-foreground"
+            (isMobile ? "text-[16px]" : "text-3xl") + " font-bold text-muted-foreground"
           }
         >
           {NO_DATA}
@@ -231,7 +231,7 @@ const CompanyCard = ({
     const valueComponent = (
       <span className={
         isNumberValue
-          ? (isMobile ? "text-lg" : "text-3xl") + " font-bold text-primary"
+          ? (isMobile ? "text-[16px]" : "text-3xl") + " font-bold text-primary"
           : (isMobile ? "text-sm" : "text-lg") + " font-semibold text-primary"
       }>
         {isNumberValue ? `¥${(salaryValue as number).toLocaleString()}` : salaryValue}
@@ -382,7 +382,8 @@ const CompanyCard = ({
           カード同士の隙間を6pxまで詰めたぶん、区切りは
           カード内側の余白で作る。下がわずかに広いほうが
           1枚のまとまりとして見え、次のカードとの境目もはっきりする。 */}
-      <div className="relative px-3 py-2.5 md:px-6 md:py-4 lg:hidden">
+      {/* 上下13px。詰めすぎると行どうしが窮屈に見えるため、10pxから少し戻した */}
+      <div className="relative px-3 py-[13px] md:px-6 md:py-4 lg:hidden">
         {/* 透明なリンク面。見た目は持たず、タップ領域と読み上げのためだけに置く。
             aria-label が無いと中身が空のリンクとして読み上げられてしまう。 */}
         {company.id && (
@@ -412,7 +413,7 @@ const CompanyCard = ({
             <h3 className="text-[15px] font-bold text-foreground leading-snug text-balance">{company.company}</h3>
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-x-2 min-w-0">
-                <span className="text-xs text-muted-foreground shrink-0">
+                <span className="text-[12px] text-muted-foreground shrink-0">
                   {rankingTypes.find((r) => r.id === selectedRanking)?.label}
                 </span>
                 <SalaryDisplay isMobile />
